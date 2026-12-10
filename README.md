@@ -1,67 +1,53 @@
-# Dash Hacking Tablet — NeoForge 1.21.1
+# Dash Hacking Tablet
 
-A Java 21 / NeoForge 1.21.1 Minecraft mod project for a polished, tablet-style in-game terminal inspired by Dash's Minecraft hacker-prank presentation.
+A **Minecraft Java Edition 1.21.1 / NeoForge / Java 21 / Gradle** mod. It adds a dark, hacker-themed
+tablet item that lets a player run **consent-based, in-game prank effects** on other players
+(purple corruption, camera effects, fake terminals, fake error screens, fake USB notifications) plus
+admin-only world backup tools. Reference video: https://www.youtube.com/watch?v=x3ppRMpY-mk
 
-> **Project status:** Stage 1 scaffold and documentation. The feature catalogue is a specification, not a claim that those features are already implemented. See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), [FEATURE_MATRIX.md](FEATURE_MATRIX.md), and [HANDOFF_TO_CLAUDE.md](HANDOFF_TO_CLAUDE.md).
+> **Nothing in this mod touches the real computer.** All "hacking" is rendered inside the Minecraft
+> client. No files, processes, network access or OS windows are read, changed or opened.
 
-## Technical baseline
+## Status
+Stage 1 (Phase 1) scaffold. **Not yet compiled or tested by the author** (see KNOWN_ISSUES.md KI-001/KI-002).
+Nothing in this repo should be read as "builds" or "CI passes" until you have run it.
 
-- Minecraft Java Edition 1.21.1
-- NeoForge 21.1.x (initial scaffold pins 21.1.268)
-- Java 21
-- Gradle with NeoForge ModDevGradle
-- Mod id: `dashhackingtablet`
-- Base package: `dev.dashhackingtablet`
+## Build it yourself
+Requirements: JDK 21, Git, internet access to `maven.neoforged.net`.
 
-## Project roles
+1. Unzip this project into a new folder, `cd` into it.
+2. Generate the Gradle wrapper once (needs Gradle 8.10+ installed), then commit it:
+   `gradle wrapper --gradle-version 8.10.2`
+   (Alternative: copy `gradlew`, `gradlew.bat` and `gradle/wrapper/` from the official NeoForge 1.21.1 MDK.)
+3. Build: `./gradlew build` -> jar in `build/libs/`.
+4. Run: `./gradlew runClient` / `./gradlew runServer`.
+5. If versions in `gradle.properties` or `build.gradle` are rejected, fix them per KNOWN_ISSUES KI-001.
 
-- **Claude:** primary implementation developer; works from the handoff and acceptance criteria.
-- **ChatGPT:** architecture, specifications, documentation, and independent code review.
-- **GitHub:** shared source of truth. Record decisions and status changes in the repository.
-
-## Safety and multiplayer contract
-
-All “hacking” is fictional Minecraft gameplay. No operating-system commands, external client access, screen capture, software installation, hidden input takeover, network flooding, anti-cheat bypass, or moderation bypass. Player-targeted pranks require clear opt-in from the target; privileged server operations require server-side permission checks, confirmation, audit logs, and backups where applicable.
-
-## Start here
-
-1. Read [AGENTS.md](AGENTS.md) for repository-wide development rules.
-2. Read [PRODUCT_SPEC.md](PRODUCT_SPEC.md) and [FEATURE_MATRIX.md](FEATURE_MATRIX.md).
-3. Follow [ARCHITECTURE.md](ARCHITECTURE.md) and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
-4. Give Claude [HANDOFF_TO_CLAUDE.md](HANDOFF_TO_CLAUDE.md).
-5. Use [ASSET_MANIFEST.md](ASSET_MANIFEST.md) and [TEXTURE_GUIDE.md](TEXTURE_GUIDE.md) when preparing user-supplied art.
-
-## Build
-
-The repository is scaffolded around the official NeoForge 1.21.1 ModDevGradle template. Install a Java 21 JDK and Gradle 9.2.1, then run:
-
-```bash
-gradle build
+## Upload to GitHub
 ```
-
-For a local client run:
-
-```bash
-gradle runClient
+git init && git add . && git commit -m "chore: stage 1 project scaffold and documentation"
+git branch -M main
+git remote add origin https://github.com/<you>/<repo>.git
+git push -u origin main
+git checkout -b feature/phase-2-tablet
 ```
+Then open the Actions tab; `CI`, `Build` and `Pull Request` workflows can all be run manually.
 
-A Gradle wrapper should be generated and committed with the first local Stage 1 validation (`gradle wrapper`). CI currently uses the pinned Gradle distribution through the Gradle setup action. Do not call a build successful unless CI or a local build has actually completed successfully.
-
-## Current scope
-
-The initial source tree contains only the mod entry point, tablet item registration, translation, and a vanilla placeholder item model. The full GUI, networking, effects, persistence, backup tools, and world controls are planned work and remain incomplete.
-
-## Documentation index
-
+## Documentation map
 | File | Purpose |
 |---|---|
-| [PRODUCT_SPEC.md](PRODUCT_SPEC.md) | Product scope, user experience, and safety boundaries |
-| [FEATURE_MATRIX.md](FEATURE_MATRIX.md) | Every requested feature and its implementation status |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Packages, client/server split, networking, permissions, persistence |
-| [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Nine-stage development sequence and exit criteria |
-| [TESTING_PLAN.md](TESTING_PLAN.md) | Unit, GameTest, multiplayer, and release validation |
-| [HANDOFF_TO_CLAUDE.md](HANDOFF_TO_CLAUDE.md) | Detailed implementation brief and acceptance checklist |
-| [ASSET_MANIFEST.md](ASSET_MANIFEST.md) | Exact asset file list, paths, and dimensions |
-| [TEXTURE_GUIDE.md](TEXTURE_GUIDE.md) | Art-production and replacement instructions |
-| [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | Verified limitations and outstanding decisions |
-| [CHANGELOG.md](CHANGELOG.md) | Project change history |
+| PRODUCT_SPEC.md | What the mod is, consent and safety rules |
+| FEATURE_MATRIX.md | Every feature, its source and status |
+| ARCHITECTURE.md | Packages, networking, effect lifecycle, assets |
+| IMPLEMENTATION_PLAN.md | Phases 1-9 with exit criteria |
+| TESTING_PLAN.md | Unit, game-test and manual checks |
+| AGENTS.md / HANDOFF_TO_CLAUDE.md | Rules and continuation notes for AI developers |
+| CHANGELOG.md / KNOWN_ISSUES.md | History and open problems |
+| ASSET_MANIFEST.md / TEXTURE_GUIDE.md / MISSING_ASSETS.md | Artwork specs and checklist |
+
+## Custom art
+Optional. Placeholders ship in the jar. Drop your PNGs over the files listed in ASSET_MANIFEST.md;
+no Java changes needed.
+
+## Authoring note
+Docs and scaffold were generated in a Claude chat session; no Gradle/NeoForge/GitHub access was available there. See KNOWN_ISSUES.md.
