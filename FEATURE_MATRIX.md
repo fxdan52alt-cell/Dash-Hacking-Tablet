@@ -1,96 +1,149 @@
 # FEATURE_MATRIX.md
 
-Source: **Brief** = stated in the original brief. **Derived** = my interpretation to fill a category the brief names
-but does not itemise; please confirm or strike (see KNOWN_ISSUES KI-003).
-Status values: Not started / In progress / Done (implemented) / Verified (built and tested by someone who ran it).
-Nothing is Verified yet.
+This is the full requested feature inventory from the project brief. Do not silently remove, rename, or redefine requested features. Items that are not yet implemented remain **Not started** even when a placeholder texture or package exists.
 
-## Platform
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| PLT-01 | NeoForge 1.21.1 project, Gradle, Java 21 | Brief | 1 | Scaffold written, unbuilt |
-| PLT-02 | Mod registration (`@Mod`, mods.toml) | Brief | 1 | Scaffold written, unbuilt |
-| PLT-03 | Workflows ci / build / pull-request | Brief | 1 | Written, never run |
+Status meanings:
+- **Scaffold only** — project structure/configuration exists; gameplay is not implemented.
+- **CI verified** — a GitHub Actions task demonstrated the stated build/compile result.
+- **Not started** — no implementation is present.
+- **In progress** — implementation exists but acceptance criteria are incomplete.
+- **Implemented** — source implementation is present.
+- **Verified** — the feature has passed the relevant build, automated, and/or in-game tests. Record evidence in CHANGELOG.md.
 
-## Tablet system
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| TAB-01 | Custom registered tablet item | Brief | 2 | Not started |
-| TAB-02 | Obtainable in survival (recipe) and creative tab | Brief (DoC "can be obtained") | 2 | Not started |
-| TAB-03 | Custom screen, dark hacker theme | Brief | 2 | Not started |
-| TAB-04 | Animated interface (boot, scanline) | Brief | 2 | Not started |
-| TAB-05 | Feature navigation (6 categories) | Brief | 3 | Not started |
-| TAB-06 | Player selection | Brief | 4 | Not started |
-| TAB-07 | Search | Brief | 3 | Not started |
-| TAB-08 | Status indicators | Brief | 3 | Not started |
-| TAB-09 | Feature activation controls | Brief | 4-5 | Not started |
-| TAB-10 | Settings (client + server config) | Brief | 3 | Not started |
-| TAB-11 | Activity logs | Brief | 4 | Not started |
+Current snapshot: main HEAD b41279b83979bfa3c769f10ac0869c906cf413f5 (2026-12-10). Stage 1 CI/build passed. Stage 2 has not started. CI test tasks reported NO-SOURCE; no in-game launch has been verified.
 
-## 1. Infection and Access
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| INF-01 | Access request with target accept/decline prompt | Derived (from "player consent") | 4 | Not started |
-| INF-02 | Access session with expiry | Derived | 4 | Not started |
-| INF-03 | Target revoke (`/dashtablet stop`, keybind) | Derived | 4 | Not started |
-| INF-04 | Simulated "infection" status (cosmetic, triggers purple corruption) | Derived | 5 | Not started |
-| INF-05 | Access list view in tablet | Derived | 4 | Not started |
+## Platform and foundation
 
-## 2. Player Effects
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| PFX-01 | Upside-down camera | Brief | 5 | Not started |
-| PFX-02 | Spinning camera | Brief | 5 | Not started |
-| PFX-03 | Screen distortion | Brief | 5 | Not started |
-No gameplay-altering effects (movement, damage, item changes) are specified; none will be added without confirmation.
+| ID | Feature | Source | Stage | Status |
+|---|---|---|---:|---|
+| PLT-01 | Minecraft Java 1.21.1 / NeoForge / Java 21 / Gradle foundation | Brief | 1 | CI verified; in-game launch unverified |
+| PLT-02 | Mod entry point and metadata | Brief | 1 | Scaffold only; CI compile passed |
+| PLT-03 | GitHub Actions CI, build, and pull-request workflows | Brief | 1 | CI verified on current main HEAD |
+| PLT-04 | Source package com.example.dashtablet and mod ID dashtablet retained consistently | Current repository | 1 | Present; do not rename without approved migration |
+| PLT-05 | Automated unit/game tests | Brief | 8 | Not started; current test task is NO-SOURCE |
 
-## 3. Inventory and Visual Effects
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| IVX-01 | Purple corruption overlay | Brief | 5 | Not started |
-| IVX-02 | Simulated missing textures (client-side display) | Brief | 5 | Not started |
-| IVX-03 | Inventory display scramble (visual only; real items never modified) | Derived | 5 | Not started |
+## Tablet item and graphical interface
 
-## 4. Fake Events and Chat
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| FEC-01 | Fake chat messages (client-rendered, tagged) | Derived | 6 | Not started |
-| FEC-02 | Fake system event toasts (e.g. "unauthorized access detected") | Derived | 6 | Not started |
+| ID | Feature | Source | Stage | Status |
+|---|---|---|---:|---|
+| TAB-01 | Registered Hacking Tablet item | Brief | 2 | Not started |
+| TAB-02 | Creative Mode tab entry | Brief | 2 | Not started |
+| TAB-03 | Crafting recipe | Brief | 2 | Not started |
+| TAB-04 | Item model and texture binding | Brief | 2 | Model/placeholder texture exist; item registration is not implemented |
+| TAB-05 | Right-click interaction | Brief | 2 | Not started |
+| TAB-06 | Client-side opening of a custom Minecraft Screen | Brief | 2 | Not started |
+| TAB-07 | Dark hacker-themed dashboard with purple/neon styling | Brief | 2 | Not started |
+| TAB-08 | Navigation sidebar and category navigation foundation | Brief | 2 | Not started |
+| TAB-09 | Dashboard header and status indicators | Brief | 2 | Not started |
+| TAB-10 | Selected-player panel foundation | Brief | 2 | Not started |
+| TAB-11 | Animated interface elements / scanline treatment | Brief | 2 | Placeholder assets exist; animation is not implemented |
+| TAB-12 | Centralized texture/resource references | Brief | 2 | Not started; ModTextures is planned |
+| TAB-13 | Procedural/placeholder texture fallbacks | Brief | 2 | Not started |
+| TAB-14 | Feature category pages and navigation states | Brief | 3 | Not started |
+| TAB-15 | Search, settings, and activity-log interface | Brief | 3 | Not started |
 
-## 5. Simulated PC Pranks
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| PCP-01 | Fake terminal screen | Brief | 6 | Not started |
-| PCP-02 | Fake error screens | Brief | 6 | Not started |
-| PCP-03 | Fake USB notifications | Brief | 6 | Not started |
+## A. Infection and Access
 
-## 6. World and Server Controls
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| WSC-01 | Operator permission gate (server-side) | Brief | 7 | Not started |
-| WSC-02 | Clear confirmation flow | Brief | 7 | Not started |
-| WSC-03 | Backup creation | Brief (implied) | 7 | Not started |
-| WSC-04 | Backup verification before destructive ops | Brief | 7 | Not started |
-| WSC-05 | Backup restore | Brief (DoC) | 7 | Not started (design risk KI-005) |
-| WSC-06 | Safe failure handling and recovery options | Brief | 7 | Not started |
-| WSC-07 | The destructive operations themselves (which?) | **Unspecified** | 7 | Blocked on KI-005 |
+| ID | Feature | Required behavior / boundary | Stage | Status |
+|---|---|---|---:|---|
+| INF-01 | Trojan Ability | Special in-game prank token; activation is voluntary, explicitly consented to, and registered server-side | 4–5 | Not started |
+| INF-02 | Host Access | Administrator-authorized host interface for permitted server/world information and controls; Minecraft-only | 4, 7 | Not started |
+| INF-03 | Ban/Kick Protection | Display moderation status only; never bypass legitimate server moderation, bans, or kicks | 4 | Not started |
+| INF-04 | Live Screen | Permitted player-status panel for health, dimension, and latency; never capture private screens or another application | 3–4 | Not started |
 
-## Multiplayer
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| NET-01 | Server-side validation of every action | Brief | 4 | Not started |
-| NET-02 | Payload registration (client<->server) | Brief | 4 | Not started |
-| NET-03 | Permission checks | Brief | 4 | Not started |
-| NET-04 | Player consent | Brief | 4 | Not started |
-| NET-05 | Effect synchronisation | Brief | 5 | Not started |
-| NET-06 | Effect expiration | Brief | 5 | Not started |
-| NET-07 | Disconnect cleanup | Brief | 4-5 | Not started |
-| NET-08 | Error responses to client | Brief | 4 | Not started |
+## B. Player Effects
 
-## Assets
-| ID | Feature | Source | Phase | Status |
-|---|---|---|---|---|
-| AST-01 | ASSET_MANIFEST / TEXTURE_GUIDE / MISSING_ASSETS | Addendum | 1 | Done (docs) |
-| AST-02 | Placeholder PNGs (29 files) generated by `tools/generate_placeholders.py` | Addendum | 1 | Done, not yet loaded in a game |
-| AST-03 | `ModTextures` central reference class | Addendum | 2 | Not started |
-| AST-04 | Procedural fallback when a PNG is absent | Addendum | 2 | Not started |
+All targeted effects require target-side, purpose-scoped, revocable consent and server-side validation. The UI must not imply that an effect works before its implementation is connected.
+
+| ID | Feature | Required behavior / boundary | Stage | Status |
+|---|---|---|---:|---|
+| PFX-01 | Remote Control challenge | Voluntary in-game challenge; no real input-device takeover | 5 | Not started |
+| PFX-02 | Spin | Reversible, time-limited in-game camera effect | 5 | Not started |
+| PFX-03 | Invert | Reversible, time-limited in-game visual/camera effect | 5 | Not started |
+| PFX-04 | Upside Down | Reversible, time-limited in-game camera effect | 5 | Not started |
+| PFX-05 | Auto Walk | Consent-gated in-game movement behavior with safe stop and expiry | 5 | Not started |
+| PFX-06 | Freeze | Consent-gated, temporary in-game movement restriction with immediate revoke | 5 | Not started |
+| PFX-07 | Position Editing | Authorized, validated in-game position change; never alter external coordinates or files | 5 | Not started |
+| PFX-08 | Flight | Permission-controlled in-game flight; obey server rules | 5 | Not started |
+| PFX-09 | Speed | Permission-controlled, bounded in-game speed effect | 5 | Not started |
+| PFX-10 | X-Ray | Authorized testing-only visibility aid; no anti-cheat or server-rule bypass | 5 | Not started |
+
+## C. Inventory and Visual Effects
+
+Actual inventory changes require appropriate consent, a preview/confirmation step, and server-side validation. Cosmetic visual effects must remain reversible and must not corrupt actual items.
+
+| ID | Feature | Required behavior / boundary | Stage | Status |
+|---|---|---|---:|---|
+| IVX-01 | Open Inventory | Voluntary, in-game inventory viewing/action flow with explicit target consent | 6 | Not started |
+| IVX-02 | Drop Items | Show a preview and obtain target confirmation before any actual item drop; preserve server authority | 6 | Not started |
+| IVX-03 | GPU Glitch | Simulated client-rendered visual effect only; no GPU/device manipulation | 6 | Not started |
+| IVX-04 | Missing Textures | Reversible client-side texture substitution only | 6 | Placeholder texture exists; effect not implemented |
+| IVX-05 | Inventory Animations | Cosmetic, reversible interface animation; no hidden inventory mutation | 6 | Not started |
+
+## D. Fake Events and Chat
+
+All events are fictional and clearly presented as in-game simulations. Fake chat must never impersonate another player. Lag effects must not flood, throttle, or disrupt real network traffic.
+
+| ID | Feature | Required behavior / boundary | Stage | Status |
+|---|---|---|---:|---|
+| FEC-01 | Target Lag simulation | Local visual simulation only; no actual network delay or packet manipulation | 6 | Not started |
+| FEC-02 | Fake Server Lag | Clearly labelled simulated warning/overlay; no real server slowdown | 6 | Not started |
+| FEC-03 | Chat Inject | Clearly labelled prank text; never impersonate another player or forge real player identity | 6 | Not started |
+| FEC-04 | Server Messages | Authorized, attributable server-generated messages; no impersonation | 6 | Not started |
+| FEC-05 | Fake Crash | Dismissible in-game overlay only; must not crash Minecraft, Java, or the operating system | 6 | Not started |
+| FEC-06 | Fake Death | Dismissible cosmetic overlay only; must not cause actual death or loss of items | 6 | Not started |
+
+## E. Simulated PC Pranks
+
+Every simulation is rendered entirely inside Minecraft. No OS commands, desktop access, files outside the game, processes, external applications, USB devices, or operating-system crash behavior may be used.
+
+| ID | Feature | Required behavior / boundary | Stage | Status |
+|---|---|---|---:|---|
+| PCP-01 | Command Prompt | Fictional in-game terminal screen only; never execute Windows/Linux commands | 6 | Placeholder graphic exists; feature not implemented |
+| PCP-02 | Ghost USB | Fictional in-game USB notification/animation only; no device access | 6 | Placeholder graphic exists; feature not implemented |
+| PCP-03 | Blue Screen | Fake Minecraft-rendered blue-screen prank only; must not crash the host OS or game process | 6 | Not started |
+
+## F. World and Server Controls
+
+Every destructive operation requires appropriate administrator authorization, explicit confirmation, a verified backup, audit logging, and a recovery plan. Never delete a currently loaded world directory. A whole-world reset must use a controlled offline maintenance workflow.
+
+| ID | Feature | Required behavior / boundary | Stage | Status |
+|---|---|---|---:|---|
+| WSC-01 | Delete Chunk | Authorized, bounded chunk operation with verified backup and recovery | 7 | Not started |
+| WSC-02 | Mob Waves | Operator-authorized, bounded spawn event with caps and cleanup | 7 | Not started |
+| WSC-03 | Corruption | Reversible visual/world presentation effect; must not corrupt save data | 7 | Not started |
+| WSC-04 | World Backup | Server-side backup with manifest and integrity verification | 7 | Not started |
+| WSC-05 | Delete World | Protected offline maintenance workflow only; never delete a loaded world | 7 | Not started; destructive workflow requires design review |
+| WSC-06 | Restore and Recovery | Verify backup, stage restore safely, audit action, and provide rollback/recovery | 7 | Not started |
+
+## Multiplayer, permissions, and lifecycle
+
+| ID | Feature | Required behavior | Stage | Status |
+|---|---|---|---:|---|
+| NET-01 | Client-side custom GUI | UI requests server actions; client is never authoritative | 2–4 | Not started |
+| NET-02 | NeoForge custom payload registration | Register client/server payloads using 1.21.1 APIs | 4 | Not started |
+| NET-03 | Client-server communication | Validated request and response flow | 4 | Not started |
+| NET-04 | Server-side permission validation | Independently validate every action on the logical server | 4 | Not started |
+| NET-05 | Player consent | Target-side, purpose-scoped, revocable consent | 4 | Not started |
+| NET-06 | Effect synchronization | Server-authoritative state synchronization | 4–5 | Not started |
+| NET-07 | Duration limits and effect expiration | Bounded duration, cooldowns, automatic expiration | 4–5 | Not started |
+| NET-08 | Disconnect/shutdown cleanup | Clear sessions and effects on revoke, disconnect, and shutdown | 4–5 | Not started |
+| NET-09 | Error responses | Explicit responses for denied, expired, invalid, or failed requests | 4 | Not started |
+| NET-10 | Persistent configuration | Configurable permissions, limits, and feature flags | 3–4 | Not started |
+| NET-11 | Activity logs | Audit requests, consent, actions, expiry, revocation, and world controls | 3–4 | Not started |
+
+## Artwork and asset system
+
+| ID | Feature | Source | Stage | Status |
+|---|---|---|---:|---|
+| AST-01 | Asset manifest, texture guide, and missing-assets checklist | User addendum | 1 | Documents exist |
+| AST-02 | Placeholder PNGs and generator | User addendum | 1 | Files exist; in-game rendering unverified |
+| AST-03 | Centralized ModTextures references | User addendum | 2 | Not started |
+| AST-04 | Procedural/vanilla fallbacks for missing textures | User addendum | 2 | Not started |
+| AST-05 | Replace artwork without Java changes | User addendum | 2+ | Design requirement; not yet verified |
+
+## Current Stage 2 acceptance scope
+
+Stage 2 delivers the registered tablet item and a real custom Minecraft Screen shell. It does **not** implement or claim the later gameplay effects, networking, consent engine, or destructive world controls. Unimplemented category actions must be disabled or clearly marked as planned; do not add fake-working buttons.
+
+The acceptance criteria are recorded in HANDOFF_TO_CLAUDE.md and CLAUDE_BUILD_PROMPT.md.
