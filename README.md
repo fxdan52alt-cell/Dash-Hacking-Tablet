@@ -1,53 +1,102 @@
 # Dash Hacking Tablet
 
-A **Minecraft Java Edition 1.21.1 / NeoForge / Java 21 / Gradle** mod. It adds a dark, hacker-themed
-tablet item that lets a player run **consent-based, in-game prank effects** on other players
-(purple corruption, camera effects, fake terminals, fake error screens, fake USB notifications) plus
-admin-only world backup tools. Reference video: https://www.youtube.com/watch?v=x3ppRMpY-mk
+A **Minecraft Java Edition 1.21.1 / NeoForge / Java 21 / Gradle** mod. It is intended to add a custom dark, hacker-themed tablet interface for consent-based, authorized, Minecraft-only features. Reference video: https://www.youtube.com/watch?v=x3ppRMpY-mk
 
-> **Nothing in this mod touches the real computer.** All "hacking" is rendered inside the Minecraft
-> client. No files, processes, network access or OS windows are read, changed or opened.
+> **Everything stays inside Minecraft.** The mod must not inspect or control the host operating system, desktop, other applications, private screens, or external devices. It must not create real network disruption or bypass server moderation.
 
-## Status
-Stage 1 (Phase 1) scaffold. **Not yet compiled or tested by the author** (see KNOWN_ISSUES.md KI-001/KI-002).
-Nothing in this repo should be read as "builds" or "CI passes" until you have run it.
+## Current project status — 2026-12-10
 
-## Build it yourself
-Requirements: JDK 21, Git, internet access to `maven.neoforged.net`.
+**Stage 1 has a verified GitHub Actions compile/build milestone. Stage 2 (the registered tablet item and custom screen) has not been implemented. This is a buildable scaffold, not a playable completed mod.**
 
-1. Unzip this project into a new folder, `cd` into it.
-2. Generate the Gradle wrapper once (needs Gradle 8.10+ installed), then commit it:
-   `gradle wrapper --gradle-version 8.10.2`
-   (Alternative: copy `gradlew`, `gradlew.bat` and `gradle/wrapper/` from the official NeoForge 1.21.1 MDK.)
-3. Build: `./gradlew build` -> jar in `build/libs/`.
-4. Run: `./gradlew runClient` / `./gradlew runServer`.
-5. If versions in `gradle.properties` or `build.gradle` are rejected, fix them per KNOWN_ISSUES KI-001.
+Live repository snapshot checked against main commit:
+- HEAD: b41279b83979bfa3c769f10ac0869c906cf413f5
+- Default branch: main
+- Current branches at the check: main only.
+- Pull requests at the check: none.
+- Source package: com.example.dashtablet
+- Mod ID/resource namespace: dashtablet
+- Minecraft: 1.21.1
+- NeoForge: 21.1.172
+- ModDevGradle: 2.0.78
+- Gradle used by Actions: 8.10.2
+- Java: 21
 
-## Upload to GitHub
-```
-git init && git add . && git commit -m "chore: stage 1 project scaffold and documentation"
-git branch -M main
-git remote add origin https://github.com/<you>/<repo>.git
-git push -u origin main
-git checkout -b feature/phase-2-tablet
-```
-Then open the Actions tab; `CI`, `Build` and `Pull Request` workflows can all be run manually.
+### Verified automation evidence
+
+On commit b41279b83979bfa3c769f10ac0869c906cf413f5, both latest main-branch workflows completed successfully on 2026-12-10:
+
+| Workflow | Run | Result | Evidence |
+|---|---:|---|---|
+| CI | [48499662909](https://github.com/danielreytalan635-tech/dash-hacking-tablet/actions/runs/48499662909) | Success | compileJava succeeded |
+| Build | [48499662730](https://github.com/danielreytalan635-tech/dash-hacking-tablet/actions/runs/48499662730) | Success | build succeeded and JAR uploaded |
+
+The Build run uploaded artifact dash-hacking-tablet-jar (5,509 bytes; artifact ID 16380816069). The artifact is a scaffold JAR, not proof of in-game functionality.
+
+**Important test limitation:** Gradle reported compileTestJava NO-SOURCE and test NO-SOURCE. No automated test classes exist yet. GitHub Actions did not launch a Minecraft client or dedicated server. In-game launch, GUI behavior, and multiplayer behavior remain unverified.
+
+See CHANGELOG.md, KNOWN_ISSUES.md, and TESTING_PLAN.md for the evidence and remaining limitations.
+
+## Current implementation
+
+- The Java entry point is src/main/java/com/example/dashtablet/DashTabletMod.java.
+- Most architecture packages currently contain only package-info.java.
+- The tablet item is not yet registered or usable.
+- The custom Minecraft Screen is not yet implemented.
+- Existing PNGs are placeholder artwork. Their presence is not proof that the corresponding effects work.
+- The source tree, resource paths, Gradle pins, mod ID, and package name must be inspected before changes. Do not rename them casually.
+
+## Build locally
+
+Requirements: JDK 21 and Gradle 8.10.2 (or a compatible installed Gradle).
+
+The repository currently has **no Gradle wrapper files**. CI installs Gradle 8.10.2 directly, so the matching local command is:
+
+    gradle build
+
+To try the Minecraft client after confirming the build:
+
+    gradle runClient
+
+A successful CI build does not imply runClient or runServer has succeeded. Record actual local results in CHANGELOG.md.
+
+## Development workflow
+
+- Keep GitHub as the shared source of truth.
+- Claude is the principal Java/NeoForge implementation developer.
+- ChatGPT maintains architecture, project documentation, task assignments, and independent reviews.
+- Work on a feature branch; use logical commits and a pull request into main.
+- Do not overwrite another developer's changes or push implementation directly to main.
+- Do not report a feature as implemented based only on its UI placeholder.
+
+## Development stages
+
+1. Project documentation and NeoForge scaffold — CI/build milestone verified; game launch not verified.
+2. Tablet item, interaction, and custom dashboard screen — **next**.
+3. Feature category interfaces and navigation.
+4. Multiplayer networking, server permissions, and consent.
+5. Player effects.
+6. Visual effects and simulated prank features.
+7. World controls, backups, and recovery.
+8. Testing and bug fixing.
+9. GitHub Actions and final release validation.
+
+The full feature catalogue and statuses are in FEATURE_MATRIX.md. Safety and design requirements are in PRODUCT_SPEC.md and AGENTS.md.
 
 ## Documentation map
+
 | File | Purpose |
 |---|---|
-| PRODUCT_SPEC.md | What the mod is, consent and safety rules |
-| FEATURE_MATRIX.md | Every feature, its source and status |
+| PRODUCT_SPEC.md | Product behavior, consent, authorization, and safety boundaries |
+| FEATURE_MATRIX.md | Full requested feature catalogue and implementation status |
 | ARCHITECTURE.md | Packages, networking, effect lifecycle, assets |
-| IMPLEMENTATION_PLAN.md | Phases 1-9 with exit criteria |
-| TESTING_PLAN.md | Unit, game-test and manual checks |
-| AGENTS.md / HANDOFF_TO_CLAUDE.md | Rules and continuation notes for AI developers |
-| CHANGELOG.md / KNOWN_ISSUES.md | History and open problems |
-| ASSET_MANIFEST.md / TEXTURE_GUIDE.md / MISSING_ASSETS.md | Artwork specs and checklist |
+| IMPLEMENTATION_PLAN.md | Development stages and exit criteria |
+| TESTING_PLAN.md | CI, unit, game, and manual validation |
+| AGENTS.md / HANDOFF_TO_CLAUDE.md | Development rules and current Claude task |
+| CLAUDE_BUILD_PROMPT.md | Ready-to-use implementation assignment |
+| CHATGPT_ORCHESTRATOR_PROMPT.md | Continuation instructions for future ChatGPT sessions |
+| CHANGELOG.md / KNOWN_ISSUES.md | Verified history and remaining issues |
+| ASSET_MANIFEST.md / TEXTURE_GUIDE.md / MISSING_ASSETS.md | Artwork paths, specifications, and checklist |
 
 ## Custom art
-Optional. Placeholders ship in the jar. Drop your PNGs over the files listed in ASSET_MANIFEST.md;
-no Java changes needed.
 
-## Authoring note
-Docs and scaffold were generated in a Claude chat session; no Gradle/NeoForge/GitHub access was available there. See KNOWN_ISSUES.md.
+Custom artwork is optional and must not block programming. Use the existing placeholders, vanilla assets, and procedural fallbacks. See ASSET_MANIFEST.md and TEXTURE_GUIDE.md. Replacing an image at an existing resource path should not require Java source changes.
