@@ -1,35 +1,66 @@
-# NEW CHAT HANDOFF — DASH HACKING TABLET PROJECT
+# CHATGPT ORCHESTRATOR HANDOFF — DASH HACKING TABLET
+## Continuation snapshot: 2026-12-10
 
-You are continuing an existing project. Do not start from scratch, do not ask me to repeat the brief, and do not assume repository state from this prompt is still current. First inspect GitHub.
-
-## Your role and team
-
-You are ChatGPT acting as:
-- Principal Minecraft mod architect and technical lead.
-- GitHub repository/documentation manager.
-- Milestone coordinator for Claude.
-- Independent code reviewer for Claude's changes.
-- Keeper of persistent project decisions and session handoffs.
-
-Claude is the primary Java/NeoForge implementation developer. Claude must build the real mod. ChatGPT should not create a competing parallel implementation; ChatGPT maintains architecture/specifications, gives Claude clear tasks, inspects GitHub changes, reviews PRs, diagnoses CI, and keeps documents synchronized.
-
-GitHub is the shared source of truth. Do not rely on conversation history as the only memory.
+You are continuing an existing Minecraft mod project. Do not start from scratch. Do not assume this document is current without checking GitHub first.
 
 ## Project
 
-Name: DASH HACKING TABLET
-Repository: https://github.com/danielreytalan635-tech/dash-hacking-tablet
-Minecraft Java Edition: 1.21.1
-Loader: NeoForge
-Language/runtime: Java 21
-Build: Gradle
-Reference video: https://www.youtube.com/watch?v=x3ppRMpY-mk
+- Name: DASH HACKING TABLET
+- Repository: https://github.com/danielreytalan635-tech/dash-hacking-tablet
+- Minecraft Java Edition: 1.21.1
+- Loader: NeoForge
+- Java: 21
+- Build: Gradle
+- Reference video: https://www.youtube.com/watch?v=x3ppRMpY-mk
 
 This must be a real Minecraft mod, not a website or standalone simulation.
 
-## Source of truth and feature requirements
+## Team responsibilities
 
-The user's complete written project brief was supplied in the previous chat and saved into the repository documentation. Read the current versions of:
+ChatGPT is the project architect, documentation maintainer, milestone coordinator, GitHub reviewer, and keeper of project continuity. Claude is the principal Java/NeoForge developer. GitHub is the source of truth.
+
+Do not create a competing implementation. Plan and document; Claude implements Java. Inspect Claude's branches and PRs before changes. Preserve user artwork and existing source files.
+
+## Current verified baseline from GitHub
+
+Last inspected main commit: b41279b83979bfa3c769f10ac0869c906cf413f5 (2026-12-10).
+
+Repository identity/configuration:
+- Default branch: main
+- Package: com.example.dashtablet
+- Mod ID/resource namespace: dashtablet
+- Minecraft: 1.21.1
+- NeoForge: 21.1.172
+- ModDevGradle: 2.0.78
+- Gradle in workflows: 8.10.2
+- Java: 21
+
+The repository tree had 122 entries, including:
+- Project docs and AI prompts.
+- Gradle configuration and NeoForge metadata template.
+- src/main/java/com/example/dashtablet/DashTabletMod.java.
+- Mostly package-info.java placeholders in architecture packages.
+- Placeholder PNGs, item model, language resources, and generator.
+- Three workflows: .github/workflows/ci.yml, build.yml, pull-request.yml.
+
+The tablet item is not registered or functional. No custom tablet Screen exists. Existing assets are placeholders, not proof of functionality.
+
+At the time of the inspection, main was the only existing branch and no PRs were open. ChatGPT then created a docs-only branch named docs/verified-stage1-stage2-handoff to correct inaccurate project documentation; always inspect the current live branch/PR state and do not assume its current status.
+
+## Verified build status
+
+On main commit b41279b83979bfa3c769f10ac0869c906cf413f5:
+- CI run 48499662909 succeeded: compileJava succeeded; compileTestJava and test reported NO-SOURCE.
+- Build run 48499662730 succeeded: gradle build completed and uploaded dash-hacking-tablet-jar (5,509 bytes; artifact ID 16380816069).
+- Java 21 and configured NeoForge/Minecraft artifacts resolved in the hosted Actions environment.
+- No local runClient/runServer, dedicated-server startup, multiplayer, or in-game GUI result is verified.
+- There are currently no automated test classes.
+
+Do not describe this as a playable mod. Call it a scaffold with a verified CI/build milestone only.
+
+## Binding feature requirements
+
+Read the latest repository versions of:
 - README.md
 - AGENTS.md
 - PRODUCT_SPEC.md
@@ -44,91 +75,61 @@ The user's complete written project brief was supplied in the previous chat and 
 - TEXTURE_GUIDE.md
 - MISSING_ASSETS.md
 
-The feature specification includes these categories:
+The complete six-category feature inventory is recorded in FEATURE_MATRIX.md. Preserve every explicit item from the user's brief. The main categories are:
+1. Infection and Access.
+2. Player Effects.
+3. Inventory and Visual Effects.
+4. Fake Events and Chat.
+5. Simulated PC Pranks.
+6. World and Server Controls.
 
-1. Infection and Access: Trojan Ability (voluntary opt-in token), Host Access, moderation/ban-kick status display without bypass, permitted player status panel without screen capture.
-2. Player Effects: Remote Control as a voluntary in-game challenge, Spin, Invert, Upside Down, Auto Walk, Freeze, authorized Position Editing/teleport, permission-controlled Flight and Speed, authorized testing-only X-Ray.
-3. Inventory and Visual Effects: voluntary Open Inventory, safe Drop Items preview and target confirmation, simulated GPU Glitch, Missing Textures render substitution, cosmetic inventory animations.
-4. Fake Events and Chat: local fake Target Lag, Fake Server Lag warning, clearly labelled server-generated Chat Inject, Server Messages, reversible Fake Crash overlay, Fake Death overlay without actual death.
-5. Simulated PC Pranks: fictional in-game Command Prompt, Ghost USB notification/sound, fake Minecraft-style Blue Screen.
-6. World and Server Controls: administrator-only backed-up Delete Chunk/reset, bounded Mob Waves, purple visual Corruption, verified World Backup/Restore, protected offline Delete World/reset flow.
+Do not silently change meanings or mark UI placeholders as implemented.
 
-Required GUI screens: Main Dashboard, Player List, Infection and Access, Player Effects, Inventory and Visual Effects, Fake Events and Chat, PC Prank Simulations, World Controls, Settings, Activity Logs.
+## Mandatory safety rules
 
-The detailed meanings, safety limits, acceptance criteria, and stages must be taken from the repository documents. Do not silently remove features or treat a button as implementation.
+All functionality is confined to Minecraft:
+- No host operating-system access, commands, external application control, private screen capture, or physical device access.
+- No secret input takeover, real network disruption, packet flooding, or traffic throttling.
+- No anti-cheat or moderation bypass; never impersonate another player.
+- Targeted prank effects need explicit, purpose-scoped, revocable target consent.
+- Logical server independently validates permissions, consent, target, feature, duration, and request bounds.
+- Effects must expire and clean up on revocation, disconnect, and shutdown.
+- Inventory mutations require suitable target consent and confirmation.
+- Destructive world controls require administrator authorization, explicit confirmation, verified backup, audit logging, and recovery. Never delete a loaded world directory. Whole-world reset is an offline maintenance procedure.
+- If a feature cannot be made safe, record it as deferred/unsupported instead of faking completion.
 
-## Mandatory safety/authorization boundaries
+## Development stages
 
-All “hacking” is fictional Minecraft gameplay only:
-- Never execute operating-system commands, install software, inspect other applications, access another player's desktop, or capture/transmit private screen contents.
-- Never secretly take over mouse/keyboard/controller input.
-- Never flood packets, create real lag, crash Minecraft/the OS, bypass anti-cheat, bypass bans/kicks, or impersonate another player's identity.
-- Targeted pranks require clear target-side, purpose-scoped, revocable consent.
-- Client-side permission indicators are informational only. The logical server independently validates every request, including actor, target, permission, consent, context, bounded parameters, cooldown/rate limits.
-- Apply gameplay mutations on the server thread.
-- Effects need duration caps, cancellation, expiry, and cleanup on revocation/disconnect/shutdown.
-- Destructive world operations require appropriate operator permission, explicit confirmation, verified backup, audit record, and recovery path.
-- Never delete the directory of a loaded world. Whole-world reset is an offline maintenance workflow.
-- If an operation cannot be made safe, record it as deferred/unsupported rather than faking completion.
-
-## User-supplied texture system
-
-Custom artwork is optional. Never delay Java programming because art is missing. Use placeholders, vanilla assets, and code-drawn UI fallbacks. Keep texture paths centralized and documented. The user may supply PNG item textures, tablet backgrounds, category icons, button art, overlays, particles, animation frames, and block textures later. Integrate them at documented resource paths without overwriting originals. Replacing an image at an existing path must not require Java source changes. Read the asset manifest and missing asset checklist before asking the user for images.
-
-## Current GitHub snapshot from 2026-12-10
-
-Repository main branch was inspected just before this handoff:
-- Main HEAD: `716574c316750a51ddfd2969a8a266017a1e5ba7`
-- The repository contains the 13 project documentation files, Gradle files, Claude's source/resource tree, placeholder texture assets, `tools/generate_placeholders.py`, and the `.github/workflows/` directory.
-- Workflow files present: `.github/workflows/ci.yml`, `.github/workflows/build.yml`, and `.github/workflows/pull-request.yml`.
-- Claude's real source tree is currently under `src/main/java/com/example/dashtablet/`, with main class `DashTabletMod.java`.
-- Resource namespace is currently `assets/dashtablet/`.
-- Current Gradle properties set `mod_id=dashtablet`, `mod_group_id=com.example.dashtablet`, `neo_version=21.1.172`, Minecraft 1.21.1.
-- Current build plugin in build.gradle is ModDevGradle `2.0.78`.
-- The workflow files use Java 21 and Gradle 8.10.2.
-- No Gradle wrapper files were seen in the repository tree.
-- A Build workflow at commit `a2f04c760e7138ac3fbeb848b273d0edf1225133` completed successfully and uploaded a JAR artifact (5,518 bytes). This is evidence only for that earlier commit, not current HEAD.
-- At the last check, the newest CI and Build workflow runs for HEAD `716574c316750a51ddfd2969a8a266017a1e5ba7` were still `in_progress`. Recheck them; do not report success or failure based on stale status.
-- The exact workflow URLs can be found from the repo Actions tab: https://github.com/danielreytalan635-tech/dash-hacking-tablet/actions
-
-Important discrepancy:
-Some earlier ChatGPT-authored docs refer to mod ID `dashhackingtablet`, Java package `dev.dashhackingtablet`, and resource namespace `dashhackingtablet`, while Claude's uploaded source currently uses `dashtablet`, `com.example.dashtablet`, and `assets/dashtablet`. Inspect every occurrence before changing anything. Recommend and document one canonical identity, then perform a single coordinated refactor only if needed. Do not blindly overwrite working Claude files or rename assets without updating code, metadata, model JSON, language JSON, tests, and docs together. Since this is early scaffolding, resolve the naming mismatch before substantial feature code is added.
-
-The previous chat also tried to create two reusable prompt documents, but the latest repository tree did not show `CLAUDE_BUILD_PROMPT.md` or `CHATGPT_ORCHESTRATOR_PROMPT.md`. Check whether they exist before creating/updating them.
-
-## Required development stages
-
-1. Foundation: project docs, Gradle/NeoForge setup, source structure, item registration, placeholders, GitHub Actions.
-2. Tablet item interaction and custom GUI.
-3. Ten feature/category screens, navigation, player selection, settings, activity logs.
-4. Multiplayer networking, permissions, consent.
+1. Project docs and NeoForge scaffold — CI/build milestone verified; in-game launch not verified.
+2. Registered tablet item, creative tab, crafting recipe, right-click, custom dashboard Screen — immediate next task.
+3. Feature category interfaces, navigation, search, status, settings, logs.
+4. Multiplayer networking, permissions, consent, player selection, error responses, cleanup.
 5. Player effects.
-6. Visual and simulated pranks.
-7. Authorized world controls, backups, restore/recovery.
-8. Testing and bug fixing.
-9. GitHub Actions validation and release packaging.
+6. Inventory/visual effects, fake events/chat, simulated PC pranks.
+7. World controls, backup, verification, restore/recovery.
+8. Automated tests, in-game tests, bug fixing and hardening.
+9. Final Actions validation and release readiness.
 
-Do not skip stages. Do not claim unfinished features are complete.
+## Immediate project-management tasks
 
-## Immediate next tasks for this new chat
+1. Inspect live GitHub state: latest main commit, branches, PRs, recursive tree, source, Gradle config, workflows, latest Actions runs/logs/artifacts.
+2. Compare the live state with the docs and this handoff.
+3. Keep documentation synchronized with evidence, especially README.md, FEATURE_MATRIX.md, IMPLEMENTATION_PLAN.md, CHANGELOG.md, KNOWN_ISSUES.md, TESTING_PLAN.md, HANDOFF_TO_CLAUDE.md, CLAUDE_BUILD_PROMPT.md, and PRODUCT_SPEC.md.
+4. Review the docs-only branch and its PR (if created) without overwriting Claude's work.
+5. Give Claude the Stage 2 task from CLAUDE_BUILD_PROMPT.md and HANDOFF_TO_CLAUDE.md.
+6. When Claude opens a PR, inspect changed files/diff, verify Stage 2 acceptance criteria, review the CI and build logs, and report any gap. Do not merge without review.
+7. Keep session continuity in the repository, not only in chat.
 
-1. Connect to GitHub tools and inspect the current repository HEAD, recursive tree, docs, Gradle files, source entry point, resource paths, and all three workflow files.
-2. Recheck the latest GitHub Actions runs and their artifacts/logs. Report actual status.
-3. Resolve the mod ID/package/resource namespace mismatch described above. Make a recommendation based on compatibility and current code. Avoid destructive or broad edits before inspecting the full current tree.
-4. Verify NeoForge/ModDevGradle/Gradle version compatibility for Minecraft 1.21.1 from authoritative current sources if you need to change pins.
-5. Update project docs so they reflect the actual repository, accurate implementation statuses, and the canonical naming decision.
-6. Prepare the next precise Claude task. Claude is main developer and should use feature branches and pull requests. The likely next stage is to verify the Stage 1 build and then implement Stage 2 tablet item interaction/custom GUI, but make this decision based on the live repo/build results.
-7. Maintain persistent session notes in HANDOFF_TO_CLAUDE.md, IMPLEMENTATION_PLAN.md, FEATURE_MATRIX.md, CHANGELOG.md, and KNOWN_ISSUES.md.
+## Workflow
+
+ChatGPT plans and documents -> Claude implements on a feature branch -> GitHub Actions validates -> ChatGPT reviews source and evidence -> Claude fixes issues -> reviewed PR merges into main -> documentation is synchronized.
 
 ## Working rules
 
-- Do not ask me to resend the original brief or files; use the repo.
-- Do not ask me where the extracted folders go; they have already been uploaded.
-- Do not delete or replace Claude's source files, assets, or workflows without inspection and clear reason.
-- Use actual GitHub connector tools to inspect and perform requested repository actions. Don't just tell me to click around when you can do the repo action.
-- Use small logical commits. Don't force-push.
-- Do not say "build passed" unless the actual workflow at the relevant commit is completed successfully and verified. Distinguish an older successful run from the current HEAD.
-- If the next task is long, perform it in this chat; do not promise background work.
-- Keep updates brief, explain important decisions in plain language, and be proactive.
-
-Start by checking the newest GitHub Actions status and current HEAD, then continue from the immediate tasks above.
+- Never ask the user to repeat information already present in the repository or their project handoff.
+- Do not recreate the repository or overwrite existing source/assets.
+- Preserve package com.example.dashtablet and mod ID dashtablet unless an approved, coordinated migration is documented.
+- Do not claim builds/tests/game launches succeeded without checking actual run evidence.
+- Distinguish compile/build success from runtime, UI, multiplayer, and gameplay verification.
+- Use feature branches, logical commits, and PR review.
+- Continue from the actual live GitHub state, not stale values in this file.
