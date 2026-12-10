@@ -1,17 +1,36 @@
 # KNOWN_ISSUES.md
 
-| ID | Severity | Issue | Next step |
+This list distinguishes current, verified limitations from decisions that still need product-owner input. A green build does not mean every runtime feature is working.
+
+| ID | Severity | Current issue / status | Next step |
 |---|---|---|---|
-| KI-001 | High | **Unverified versions**: `neo_version=21.1.172`, ModDevGradle `2.0.78`, Gradle `8.10.2`, foojay `0.8.0` are from memory and were not resolved against Maven. Wrong values will fail the build. | Check https://projects.neoforged.net/neoforged/neoforge (pick a 21.1.x release) and the official 1.21.1 MDK `build.gradle`; update and tell me the exact error if it still fails. |
-| KI-002 | High | **Nothing has been compiled or tested.** Authoring sandbox cannot reach NeoForge Maven or GitHub. | Build locally per README; report errors. |
-| KI-003 | Medium | Brief names six categories but not their contents. Items marked "Derived" in FEATURE_MATRIX.md are my interpretation. | You confirm, add, or strike items. |
-| KI-004 | Medium | Brief does not say who may use the tablet (everyone vs. ops). | Default config proposed: everyone may use consent-based features; ops only for World. Confirm. |
-| KI-005 | High | "Destructive operations" for world controls are unspecified, and restoring a backup into a running world is unsafe. Proposed: staged restore applied at next server start; destructive ops limited to restore/delete-backup unless you list others. | Decide scope before Phase 7. |
-| KI-006 | Medium | Fake chat could look like real player messages. Proposed: always tagged, client-rendered, consenting target only. | Confirm tag behaviour. |
-| KI-007 | Low | Java package `com.example.dashtablet`, mod id `dashtablet`, author, license are placeholders. | Provide real group id, author, license. |
-| KI-008 | Low | Real "screen distortion" may need a post-processing shader; first version uses overlay/jitter. | Revisit in Phase 5. |
-| KI-009 | Low | `reduceMotion` accessibility option is my addition, not in brief. | Confirm or remove. |
-| KI-010 | Medium | Permission checks use vanilla op level; NeoForge 1.21.1 may lack a stable permission API. | Verify in Phase 4. |
-| KI-011 | Low | Gradle wrapper files not included (need network to generate). CI falls back to `gradle-version: 8.10.2`. | Run `gradle wrapper` locally and commit. |
-| KI-012 | Low | Reference video content was not viewed; features beyond the written brief are not taken from it. | Tell me specific effects you want from it. |
-| KI-013 | Low | Placeholder PNGs untested in-game; nine-slice `.mcmeta` format is from memory of 1.21.1. | Verify in Phase 2. |
+| KI-001 | Resolved for current baseline | Version pins (Minecraft 1.21.1, NeoForge 21.1.172, ModDevGradle 2.0.78, Java 21, Gradle 8.10.2) resolved successfully in the current GitHub Actions compile/build runs. This verifies the present CI environment, not all local environments. | Keep the pins unchanged unless a reproducible failure or approved compatibility update requires a change. |
+| KI-002 | High | CI compile/build passed, but no Minecraft client or dedicated-server launch has been verified. The mod is not yet playable; the tablet item and custom screen are not implemented. | Stage 2 must include an actual runClient check when possible. Record any environment limitation and exact result. |
+| KI-003 | Medium | The full user-requested feature inventory is now recorded in FEATURE_MATRIX.md. Additional design choices (for example exact access-session UX, duration defaults, and some implementation details) still require confirmation where they go beyond the brief. | Preserve all explicit brief items. Flag any extra assumptions before finalizing them. |
+| KI-004 | Medium | The brief does not fully specify who may use the tablet item itself (everyone vs. operator-only). Targeted prank effects still require explicit target consent; world/server controls require administrator authorization. | Keep general tablet-use policy configurable or record a decision before implementing enforcement. |
+| KI-005 | High | Destructive world operations need a safe, testable workflow. Never delete a loaded world directory. Whole-world reset must be an offline maintenance operation. | Before Stage 7, define the exact offline restore/reset workflow, backup verification, confirmation, audit, failure handling, and recovery. |
+| KI-006 | Medium | Fake chat/server messages can be mistaken for genuine player statements. | Clearly label simulated content; never impersonate another player or forge player identity. Use authorized, attributable server messaging for real server messages. |
+| KI-007 | Low | Current source identity is com.example.dashtablet, mod ID/namespace dashtablet. These values may look generic, but they are the actual repository identifiers. | Do not rename package, mod ID, or resource namespace without an explicit migration plan covering Java, metadata, resources, and docs. |
+| KI-008 | Low | Advanced screen distortion may require a post-processing shader. | First implementation should use a bounded overlay/jitter approach. Revisit only if the approved visual requirement cannot be met. |
+| KI-009 | Low | reduceMotion accessibility configuration is an additional design choice, not explicitly stated in the brief. | Keep as optional accessibility support unless the product owner asks to remove it. |
+| KI-010 | Medium | Permission checks currently have no implementation. NeoForge 1.21.1 permission integration must be verified against the selected API and server environment. | In Stage 4, use server-authoritative validation and test an unauthorized request from a client. |
+| KI-011 | Low | Gradle wrapper files are not present in the repository. Current Actions workflows install Gradle 8.10.2 directly. | Local development currently requires an installed compatible Gradle; add wrapper files only through a deliberate, tested change. |
+| KI-012 | Low | The reference video URL is recorded, but the repository does not contain a verified feature-by-feature analysis of the video. | Treat the written user brief and repository specification as the binding feature source unless additional observations are documented. |
+| KI-013 | Medium | The 29 generated placeholder PNGs exist, but their rendering, sprite metadata, and visual quality have not been checked in a running game. | Validate paths and fallbacks during Stage 2; do not treat placeholder presence as a completed feature. |
+| KI-014 | High | 39 JUnit tests now exist on the Stage 2 branch (pure logic, resource integrity, source-scan classloading guards), but they have only been run under a hand-made JUnit stand-in. CI has not run them yet. | Open the PR, confirm Gradle `test` executes the tests (not NO-SOURCE), and fix real failures. |
+| KI-015 | High | Dedicated-server classloading: code now isolates client-only classes (`TabletClient`, `ClientModEvents`, `TabletScreen`, `asset.ModTextures`) and `ClientSeparationTest` enforces it at source level. **Not proven by an actual server launch.** | Run `gradle runServer` with the mod and record the result. |
+| KI-016 | Low | Current Actions logs include a Node.js 20 deprecation warning for the v4 actions, which are being run under Node.js 24 on the hosted runner. This did not fail either workflow. | Monitor upstream action support and update action versions in a separate CI-maintenance change when needed. |
+| KI-017 | High | Stage 2 Java was written without the ability to compile it (no NeoForge Maven access in the authoring sandbox). NeoForge/Minecraft API calls are from memory: `DeferredRegister.Items#registerItem`, `@EventBusSubscriber(bus = Bus.MOD, value = Dist.CLIENT)`, `RegisterClientReloadListenersEvent`, `GuiGraphics#blit` (9 and 11 argument forms) and `#blitSprite`, `EditBox`, `Screen#mouseScrolled`, `SimpleSoundInstance#forUI`, `Minecraft#getSingleplayerServer`, `ResourceLocation.fromNamespaceAndPath`, `FMLEnvironment.dist`. | First CI compile decides; fix actual errors, do not stub. |
+| KI-018 | Low | The crafting recipe (IGI / ARA / III with iron ingot, glass pane, amethyst shard, redstone) is Claude's design; the brief only requires that the tablet be obtainable. | Product owner to approve or change. |
+| KI-019 | Medium | `build.gradle` changed: `mavenCentral()` plus JUnit 5 test dependencies (previously absent, so tests were NO-SOURCE). This is the first modification of the CI-verified build configuration. | Confirm in the first PR CI run; revert only if it is the cause of a failure. |
+| KI-020 | Medium | Two GitHub locations were referenced (danielreytalan635-tech/dash-hacking-tablet and fxdan52alt-cell/Dash-Hacking-Tablet). Both showed `main` at b41279b. The Stage 2 branch was authored against the second, which also holds the docs branch/PR #1. | Product owner to confirm which repository is canonical. |
+| KI-021 | Medium | Claude had read-only access to GitHub in the authoring environment, so the branch could not be pushed by Claude. | Push `feature/stage-2-tablet-gui` from a credentialed clone or grant a write-capable connector. |
+| KI-022 | Low | Sidebar/dashboard layout was designed for GUI sizes from 320x180 up; extremely small windows degrade (logic is unit-tested, rendering is not). | Check at GUI scales 1-4 in `runClient`. |
+
+## Latest verified build evidence
+
+- Repository HEAD checked: b41279b83979bfa3c769f10ac0869c906cf413f5.
+- CI run: https://github.com/danielreytalan635-tech/dash-hacking-tablet/actions/runs/48499662909 — success; compileJava succeeded; test task was NO-SOURCE.
+- Build run: https://github.com/danielreytalan635-tech/dash-hacking-tablet/actions/runs/48499662730 — success; Gradle build succeeded; JAR artifact uploaded.
+- Artifact: dash-hacking-tablet-jar, 5,509 bytes, ID 16380816069.
+- Not verified: local build, runClient, runServer, dedicated-server startup, in-game GUI, multiplayer, or gameplay features.
