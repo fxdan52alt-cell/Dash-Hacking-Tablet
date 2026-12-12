@@ -1,28 +1,33 @@
 # CHANGELOG.md
 
-## 2026-12-11 — Stage 2 implementation (branch `feature/stage-2-tablet-gui`; not merged)
+## 2026-12-11 — Stage 2 review remediation (branch `fix/stage-2-review-findings`; PR into `main` pending)
+Fixes from the independent review of `c16cc48`:
+- `TabletPage` no longer hard-codes sprite ids; it uses the `TexturePaths.SPRITE_TABLET_ICON_*` constants.
+- Every feature row on a category page now shows an explicit localized status plus stage: `PLANNED - STAGE n` (lang key `category.badge.planned`; the old bare `category.badge.stage` key was removed).
+- Two new unit tests guard both fixes (41 tests in total). No features, ids or display names changed; all 34 features are preserved.
+- README rewritten (it still described the Stage 1 scaffold); other status documents updated to the verified Stage 2 evidence.
+Verification of this remediation: the 41 tests were run only under a hand-written JUnit stand-in on the Minecraft-free classes (41 passed); the Minecraft-dependent files were syntax-checked only. Gradle compile/test/build for this branch are **not yet run**: they will run in CI when the PR is opened. No Minecraft client or dedicated-server launch has been performed.
 
-### Added (source only; not yet built by Gradle/CI)
-- Registered tablet item, creative tab, shaped recipe (iron/glass pane/amethyst/redstone: my design, see KI-018), lang and model wiring.
-- Right-click -> client-only `TabletClient.openTablet()`; guarded by `level.isClientSide()` and `FMLEnvironment.dist.isClient()`.
-- `TabletScreen`: custom Screen, header with search, 10-page sidebar, dashboard (typed boot lines, selected-player placeholder, category cards),
-  six category pages listing Planned features with their stage, read-only online-player list, Settings/Logs text pages, status footer
-  (net mode, player count, consent engine "stage 4"), scrollbar, animation (border pulse, scanline sweep, cursor blink, dot pulse), keyboard + mouse.
-  No control triggers any game action.
-- `asset.TexturePaths` (Minecraft-free, mirrors ASSET_MANIFEST.md) and client-only `asset.ModTextures` (PNG presence check, procedural fallbacks, cache cleared on resource reload).
+## 2026-12-11 — Stage 2 implementation (landed directly on `main`: `805ef71` docs/build.gradle, `c16cc48` code)
+Note on history: the work was developed as `feature/stage-2-tablet-gui` locally, but the owner uploaded it through the GitHub web page and it was committed
+straight to `main`. That branch and a Stage 2 PR do **not** exist on GitHub. PR #1 (`docs/verified-stage1-stage2-handoff`, head `834fd49`) is a separate, unmerged docs branch and now likely conflicts with `main`.
+
+### Verified (independent review by ChatGPT, reported to Claude; Claude did not see the logs itself)
+- CI run 48672986103 and Build run 48672986031 (both success) on `c16cc48`.
+- 39 JUnit tests actually executed and passed in both workflows.
+- Artifact `dash-hacking-tablet-jar` uploaded; it contains `dashtablet-0.1.0.jar` (57,842 bytes). GitHub downloads artifacts as a `.zip`; the jar is inside.
+
+### Added
+- Registered tablet item `dashtablet:hacking_tablet`, creative tab `dashtablet:main`, shaped recipe (iron/glass pane/amethyst/redstone: Claude's design, KI-018), lang and model wiring.
+- Right-click -> client-only `TabletClient.openTablet()`, guarded by `level.isClientSide()` and `FMLEnvironment.dist.isClient()`.
+- `TabletScreen`: custom Screen with header and search, 10-page sidebar, dashboard (typed boot lines, selected-player placeholder, category cards), six category pages listing Planned features, read-only online-player list, Settings/Logs text pages, status footer, scrollbar, animation, keyboard + mouse. No control triggers a game action.
+- `asset.TexturePaths` (Minecraft-free) and client-only `asset.ModTextures` (PNG presence check, procedural fallbacks, cache cleared on resource reload).
 - `feature` package: `TabletPage`, `FeatureInfo`, `FeatureCatalog` (34 features, ids = FEATURE_MATRIX ids).
-- `build.gradle`: `mavenCentral()`, JUnit 5 BOM 5.10.2, test logging (first change to the verified build config; see KI-019).
-- 39 JUnit tests in `src/test`.
+- `build.gradle`: `mavenCentral()`, JUnit 5 BOM 5.10.2, test logging (CI confirmed it works: tests execute instead of NO-SOURCE).
+- 39 JUnit tests including `ClientSeparationTest` (source-level dedicated-server safety guard).
 
-### Verification actually performed
-- The 39 tests were compiled and run in the authoring sandbox with a hand-written minimal JUnit stand-in, covering only the Minecraft-free classes: 39 passed.
-  This is **not** a Gradle or CI result.
-- Minecraft-dependent sources were syntax-checked only (no compile: NeoForge/Gradle/Maven unreachable from the sandbox).
-- NOT performed: `gradle compileJava`, `gradle test`, `gradle build`, GitHub Actions, `runClient`, `runServer`, any in-game check.
-- The sandbox had no GitHub write access, so branch push and PR creation were not performed by Claude.
-
-### Notes
-- Branch is based on `docs/verified-stage1-stage2-handoff` (PR #1 content) so the documentation is not overwritten; it should merge after PR #1.
+### Not verified
+`runClient`, Creative-tab item, crafting, right-click screen, GUI scales, missing-texture fallback and `runServer` startup have **not** been executed by anyone. CI success proves compile, packaging and unit tests only.
 
 ## 2026-12-10 — Stage 1 CI/build verification
 

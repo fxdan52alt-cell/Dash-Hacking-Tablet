@@ -10,7 +10,7 @@ Status meanings:
 - **Implemented** — source implementation is present.
 - **Verified** — the feature has passed the relevant build, automated, and/or in-game tests. Record evidence in CHANGELOG.md.
 
-Current snapshot: main HEAD b41279b83979bfa3c769f10ac0869c906cf413f5 (2026-12-10). Stage 1 CI/build passed. Stage 2 is implemented on branch `feature/stage-2-tablet-gui` (not merged; Gradle/CI and launch results pending). CI test tasks reported NO-SOURCE; no in-game launch has been verified.
+Current snapshot: main HEAD c16cc4807444dfef59863b89079a851868d43b94 (2026-12-11). Stage 1 and Stage 2 CI/build passed (CI run 48672986103 and Build run 48672986031 (both success)); 39 JUnit tests passed in both workflows; artifact `dashtablet-0.1.0.jar` (57,842 bytes). Stage 2 was committed directly to main; no Stage 2 branch or PR exists. A review-fix branch `fix/stage-2-review-findings` is pending a PR. **No Minecraft client or dedicated-server launch has been verified, so nothing here is "playable" yet.**
 
 ## Platform and foundation
 
@@ -26,19 +26,19 @@ Current snapshot: main HEAD b41279b83979bfa3c769f10ac0869c906cf413f5 (2026-12-10
 
 | ID | Feature | Source | Stage | Status |
 |---|---|---|---:|---|
-| TAB-01 | Registered Hacking Tablet item | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| TAB-02 | Creative Mode tab entry | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| TAB-03 | Crafting recipe | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| TAB-04 | Item model and texture binding | Brief | 2 | Implemented on branch (model + recipe + lang wired to existing placeholder PNG); CI/in-game unverified |
-| TAB-05 | Right-click interaction | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| TAB-06 | Client-side opening of a custom Minecraft Screen | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| TAB-07 | Dark hacker-themed dashboard with purple/neon styling | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| TAB-08 | Navigation sidebar and category navigation foundation | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| TAB-09 | Dashboard header and status indicators | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| TAB-10 | Selected-player panel foundation | Brief | 2 | Foundation implemented on branch: shows 'NO TARGET SELECTED'; real selection is Stage 4; in-game unverified |
-| TAB-11 | Animated interface elements / scanline treatment | Brief | 2 | Implemented on branch (procedural scanline sweep + optional scanline.png, pulsing border/dots, typed boot text); in-game unverified |
-| TAB-12 | Centralized texture/resource references | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| TAB-13 | Procedural/placeholder texture fallbacks | Brief | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
+| TAB-01 | Registered Hacking Tablet item | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
+| TAB-02 | Creative Mode tab entry | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
+| TAB-03 | Crafting recipe | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
+| TAB-04 | Item model and texture binding | Brief | 2 | CI-built on main (c16cc48) (model + recipe + lang wired to existing placeholder PNG); in-game unverified |
+| TAB-05 | Right-click interaction | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
+| TAB-06 | Client-side opening of a custom Minecraft Screen | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
+| TAB-07 | Dark hacker-themed dashboard with purple/neon styling | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
+| TAB-08 | Navigation sidebar and category navigation foundation | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
+| TAB-09 | Dashboard header and status indicators | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
+| TAB-10 | Selected-player panel foundation | Brief | 2 | Foundation CI-built on main (c16cc48): shows 'NO TARGET SELECTED'; real selection is Stage 4; in-game unverified |
+| TAB-11 | Animated interface elements / scanline treatment | Brief | 2 | CI-built on main (c16cc48) (procedural scanline sweep + optional scanline.png, pulsing border/dots, typed boot text); in-game unverified |
+| TAB-12 | Centralized texture/resource references | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
+| TAB-13 | Procedural/placeholder texture fallbacks | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
 | TAB-14 | Feature category pages and navigation states | Brief | 3 | Not started |
 | TAB-15 | Search, settings, and activity-log interface | Brief | 3 | Not started |
 
@@ -138,9 +138,9 @@ Every destructive operation requires appropriate administrator authorization, ex
 |---|---|---|---:|---|
 | AST-01 | Asset manifest, texture guide, and missing-assets checklist | User addendum | 1 | Documents exist |
 | AST-02 | Placeholder PNGs and generator | User addendum | 1 | Files exist; in-game rendering unverified |
-| AST-03 | Centralized ModTextures references | User addendum | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| AST-04 | Procedural/vanilla fallbacks for missing textures | User addendum | 2 | Implemented on branch `feature/stage-2-tablet-gui`; CI/in-game unverified |
-| AST-05 | Replace artwork without Java changes | User addendum | 2+ | Implemented in code on branch (every PNG referenced via TexturePaths/ModTextures; 'replace without Java' verified only by unit tests, not in game) |
+| AST-03 | Centralized ModTextures references | User addendum | 2 | CI-built on main (c16cc48); in-game unverified |
+| AST-04 | Procedural/vanilla fallbacks for missing textures | User addendum | 2 | CI-built on main (c16cc48); in-game unverified |
+| AST-05 | Replace artwork without Java changes | User addendum | 2+ | CI-built on main (c16cc48) (every PNG referenced via TexturePaths/ModTextures; 'replace without Java' verified only by unit tests, not in game) |
 
 ## Current Stage 2 acceptance scope
 

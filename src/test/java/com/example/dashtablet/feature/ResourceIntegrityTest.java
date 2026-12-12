@@ -38,6 +38,17 @@ class ResourceIntegrityTest {
     }
 
     @Test
+    void everyFeatureRowShowsAnExplicitPlannedStatus() throws IOException {
+        String planned = resource("/assets/dashtablet/lang/en_us.json");
+        assertTrue(planned.contains("\"category.badge.planned\": \"PLANNED - STAGE %s\""));
+        // The screen must use that key for feature rows, not a bare stage number.
+        String screen = java.nio.file.Files.readString(
+            java.nio.file.Path.of("src/main/java/com/example/dashtablet/client/screen/TabletScreen.java"));
+        assertTrue(screen.contains("category.badge.planned"));
+        assertTrue(!screen.contains("category.badge.stage"));
+    }
+
+    @Test
     void itemAndCreativeTabAreNamed() throws IOException {
         Set<String> keys = langKeys();
         assertTrue(keys.contains("item.dashtablet.hacking_tablet"));

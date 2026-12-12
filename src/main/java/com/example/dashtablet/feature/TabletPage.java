@@ -1,5 +1,7 @@
 package com.example.dashtablet.feature;
 
+import com.example.dashtablet.asset.TexturePaths;
+
 /**
  * Pages reachable from the tablet sidebar. {@code category} pages hold feature lists from FEATURE_MATRIX.md.
  * Lang keys: {@code page.dashtablet.<key>} and {@code page.dashtablet.<key>.desc}.
@@ -7,14 +9,14 @@ package com.example.dashtablet.feature;
 public enum TabletPage {
     DASHBOARD("dashboard", "[]", null, false, 2),
     PLAYERS("players", "@", null, false, 4),
-    INFECTION_ACCESS("infection_access", "#", "tablet/icon_infection_access", true, 4),
-    PLAYER_EFFECTS("player_effects", "#", "tablet/icon_player_effects", true, 5),
-    INVENTORY_VISUAL("inventory_visual", "#", "tablet/icon_inventory_visual", true, 6),
-    FAKE_EVENTS_CHAT("fake_events_chat", "#", "tablet/icon_fake_events_chat", true, 6),
-    PC_PRANKS("pc_pranks", "#", "tablet/icon_pc_pranks", true, 6),
-    WORLD_CONTROLS("world_controls", "#", "tablet/icon_world_server", true, 7),
-    SETTINGS("settings", "*", "tablet/icon_settings", false, 3),
-    LOGS("logs", ">", "tablet/icon_logs", false, 4);
+    INFECTION_ACCESS("infection_access", "#", TexturePaths.SPRITE_TABLET_ICON_INFECTION_ACCESS, true, 4),
+    PLAYER_EFFECTS("player_effects", "#", TexturePaths.SPRITE_TABLET_ICON_PLAYER_EFFECTS, true, 5),
+    INVENTORY_VISUAL("inventory_visual", "#", TexturePaths.SPRITE_TABLET_ICON_INVENTORY_VISUAL, true, 6),
+    FAKE_EVENTS_CHAT("fake_events_chat", "#", TexturePaths.SPRITE_TABLET_ICON_FAKE_EVENTS_CHAT, true, 6),
+    PC_PRANKS("pc_pranks", "#", TexturePaths.SPRITE_TABLET_ICON_PC_PRANKS, true, 6),
+    WORLD_CONTROLS("world_controls", "#", TexturePaths.SPRITE_TABLET_ICON_WORLD_SERVER, true, 7),
+    SETTINGS("settings", "*", TexturePaths.SPRITE_TABLET_ICON_SETTINGS, false, 3),
+    LOGS("logs", ">", TexturePaths.SPRITE_TABLET_ICON_LOGS, false, 4);
 
     private final String key;
     private final String glyph;

@@ -18,7 +18,7 @@ Development follows the user's nine-stage order. A stage is marked complete only
 | Stage | Scope | Exit criteria | Status |
 |---|---|---|---|
 | 1 | Project docs, NeoForge/Gradle scaffold, entry point, resources, workflows | Current main CI compile and Build workflow succeed; the mod JAR is uploaded. Client/server launch is tracked separately and must be verified before gameplay is called playable. | **CI/build milestone verified; game launch unverified** |
-| 2 | Registered tablet item, creative tab, recipe, right-click activation, custom tablet Screen, dashboard shell, texture references/fallbacks | Item appears in creative and is craftable; right-click opens the custom Screen; navigation/status/player-panel shell renders; disabled future features are clearly nonfunctional; runClient and build evidence recorded. | **Next — not started** |
+| 2 | Registered tablet item, creative tab, recipe, right-click activation, custom tablet Screen, dashboard shell, texture references/fallbacks | Item appears in creative and is craftable; right-click opens the custom Screen; navigation/status/player-panel shell renders; disabled future features are clearly nonfunctional; runClient and build evidence recorded. | **CI/build/unit-test verified on main (c16cc48); runtime validation pending** |
 | 3 | Six feature-category interfaces, player list/search, status UI, settings, logs | Each category is navigable; search and controls behave accurately; no action is represented as working unless connected to an implemented feature. | Not started |
 | 4 | Multiplayer networking, server permissions, consent, player selection, logs, error handling, disconnect cleanup | Two-client test proves request -> accept -> action authorization -> revoke; unauthorized and malformed requests rejected server-side. | Not started |
 | 5 | Player effects | Every approved effect is server-validated, consent-gated, bounded, synchronized, reversible, expires, and cleans up after revoke/disconnect. | Not started |
@@ -57,19 +57,28 @@ Stage 1's CI/build milestone is complete; the remaining runtime checks are not e
 10. Add meaningful tests that are practical at this stage, update all relevant docs, run gradle build, and run gradle runClient when the environment permits. Record exact results.
 11. Work on a feature branch and open a PR; do not push implementation directly to main.
 
-## Stage 2 status (branch `feature/stage-2-tablet-gui`, based on `docs/verified-stage1-stage2-handoff`)
+## Stage 2 status (implemented on `main` @ `c16cc48`; review fixes on `fix/stage-2-review-findings`)
 
-Items 1-9 and the test part of 10 are implemented in source; **nothing below has been run in Gradle, CI or Minecraft yet.**
-- [x] Item `dashtablet:hacking_tablet`, creative tab `dashtablet:main`, shaped recipe, lang/model wiring (written)
-- [x] Right-click opens `TabletScreen` through the client-only `TabletClient`, guarded by logical side and `FMLEnvironment.dist`
-- [x] Custom `Screen` dashboard, 10-page sidebar, six category pages, header, search, status footer, selected-player placeholder (written)
-- [x] `asset.TexturePaths` (pure) and client-only `asset.ModTextures` with procedural fallbacks (written)
-- [x] Feature catalog = all 34 FEATURE_MATRIX features as Planned metadata, no controls or actions (written)
-- [x] 39 JUnit tests (layout, navigation, catalog, asset/manifest/lang/recipe integrity, client/server source separation) - passed only under a hand-rolled JUnit stand-in on the Minecraft-free classes
-- [ ] `gradle clean build` and `gradle test` in CI (must show tests executed, not NO-SOURCE)
-- [ ] `runClient` and a creative-world check of the tablet
-- [ ] `runServer` startup with the mod present
-- [ ] PR reviewed and accepted
+Stage 2 was uploaded directly to `main` (see CHANGELOG.md). The feature branch named in the assignment never existed on GitHub.
+
+CI-verified (reported by independent review): CI run 48672986103 and Build run 48672986031 (both success); 39 JUnit tests passed; artifact `dashtablet-0.1.0.jar` (57,842 bytes).
+- [x] Item `dashtablet:hacking_tablet`, creative tab `dashtablet:main`, shaped recipe, lang/model wiring: compiles, packages
+- [x] Right-click opens `TabletScreen` through client-only `TabletClient`, guarded by logical side and `FMLEnvironment.dist`: compiles
+- [x] Custom `Screen` dashboard, 10-page sidebar, six category pages, header, search, status footer, selected-player placeholder: compiles
+- [x] `asset.TexturePaths` (pure) and client-only `asset.ModTextures` with procedural fallbacks: compiles
+- [x] 34-feature catalog from FEATURE_MATRIX, all Planned, no controls or actions
+- [x] 39 JUnit tests executed by Gradle in CI (not NO-SOURCE)
+- [x] Review fixes written (icon constants, explicit PLANNED status): 41 tests under a stand-in runner; **their Gradle/CI result is pending the remediation PR**
+
+Runtime validation still required before Stage 2 can be called playable (no evidence exists for any of these):
+- [ ] `runClient` starts and reaches the main menu with the mod loaded
+- [ ] Creative Mode: tablet present in the Dash Hacking Tablet tab with name and icon
+- [ ] Crafting: recipe `IGI / ARA / III` works in survival
+- [ ] Right-click opens the screen; Esc closes it; no crash
+- [ ] GUI-scale inspection (1-4 and Auto) at several window sizes
+- [ ] Missing-texture fallback: delete or rename a PNG, confirm the interface still renders
+- [ ] `runServer` starts with the mod and a client can join; using the tablet on a server does not crash
+- [ ] Remediation PR reviewed and merged
 
 ## Evidence policy
 

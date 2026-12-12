@@ -71,6 +71,21 @@ class TexturePathsTest {
     }
 
     @Test
+    void pageIconsUseTheCentralisedSpriteConstants() throws IOException {
+        // No literal sprite ids in TabletPage: every icon must come from TexturePaths.
+        String src = Files.readString(Path.of("src/main/java/com/example/dashtablet/feature/TabletPage.java"));
+        assertTrue(!src.contains("\"tablet/"), "TabletPage must not hard-code sprite ids");
+        Set<String> constants = Set.of(TexturePaths.SPRITE_TABLET_ICON_INFECTION_ACCESS,
+            TexturePaths.SPRITE_TABLET_ICON_PLAYER_EFFECTS, TexturePaths.SPRITE_TABLET_ICON_INVENTORY_VISUAL,
+            TexturePaths.SPRITE_TABLET_ICON_FAKE_EVENTS_CHAT, TexturePaths.SPRITE_TABLET_ICON_PC_PRANKS,
+            TexturePaths.SPRITE_TABLET_ICON_WORLD_SERVER, TexturePaths.SPRITE_TABLET_ICON_SETTINGS,
+            TexturePaths.SPRITE_TABLET_ICON_LOGS);
+        for (TabletPage p : TabletPage.values()) {
+            if (p.iconSprite() != null) assertTrue(constants.contains(p.iconSprite()), p.name());
+        }
+    }
+
+    @Test
     void nineSliceSpritesShipTheirMcmeta() throws IOException {
         for (String s : List.of(TexturePaths.SPRITE_TABLET_PANEL, TexturePaths.SPRITE_TABLET_BUTTON,
             TexturePaths.SPRITE_TABLET_BUTTON_HIGHLIGHTED, TexturePaths.SPRITE_TABLET_BUTTON_DISABLED,
