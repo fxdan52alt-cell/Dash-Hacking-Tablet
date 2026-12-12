@@ -75,7 +75,7 @@ class ConsentLedgerTest {
     @Test
     void expiredRequestCannotBeAccepted() {
         var request = createRequest(ConsentLedger.Purpose.VISUAL_EFFECTS);
-        assertEquals(ConsentLedger.ReplyStatus.NOT_FOUND,
+        assertEquals(ConsentLedger.ReplyStatus.EXPIRED,
                 ledger.reply(target, request.id(), true, 111, 20));
     }
 }
