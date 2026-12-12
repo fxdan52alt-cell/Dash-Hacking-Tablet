@@ -47,6 +47,13 @@ Review fixes (icon constants, explicit `PLANNED - STAGE n` rows, README rewrite,
 then perform and record the runtime checklist in IMPLEMENTATION_PLAN.md before starting Stage 3.
 Open items: KI-014 to KI-025 in KNOWN_ISSUES.md (recipe approval, PR #1 conflict, runtime validation).
 
+## Stage 3 delivery status (2026-12-11)
+
+Branch `feature/stage-3-tablet-interfaces` (based on `fix/stage-2-review-findings` @ `be00b48`) implements the Stage 3 scope: category pages,
+player list/search, status UI, settings (CLIENT config), activity log. Pure logic lives in `client.ui`; `config.ClientConfig` bridges to
+`ModConfigSpec`; `TabletScreen` renders. **No Gradle/CI/in-game evidence yet.** Merge PR #1 first (KI-030). Review focus: KI-026/027 API and
+config behavior, privacy of the log (no names/search text), and that planned features can never show as online (`StatusModelTest`).
+
 ## Team responsibilities
 
 - Claude is the principal Java/NeoForge implementation developer.

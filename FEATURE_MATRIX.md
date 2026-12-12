@@ -39,8 +39,13 @@ Current snapshot: main HEAD c16cc4807444dfef59863b89079a851868d43b94 (2026-12-11
 | TAB-11 | Animated interface elements / scanline treatment | Brief | 2 | CI-built on main (c16cc48) (procedural scanline sweep + optional scanline.png, pulsing border/dots, typed boot text); in-game unverified |
 | TAB-12 | Centralized texture/resource references | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
 | TAB-13 | Procedural/placeholder texture fallbacks | Brief | 2 | CI-built on main (c16cc48); in-game unverified |
-| TAB-14 | Feature category pages and navigation states | Brief | 3 | Not started |
-| TAB-15 | Search, settings, and activity-log interface | Brief | 3 | Not started |
+| TAB-14 | Feature category pages and navigation states | Brief | 3 | Implemented on branch `feature/stage-3-tablet-interfaces` (not merged); CI and in-game unverified: six category pages with a category strip that highlights the selected category, sidebar highlight, keyboard and mouse navigation; feature rows stay Planned, no actions |
+| TAB-15 | Search, settings, and activity-log interface | Brief | 3 | Implemented on branch `feature/stage-3-tablet-interfaces` (not merged); CI and in-game unverified: search (pages/features, and live player filtering on the Players page), Settings page, Activity Logs page |
+| TAB-16 | Player list (read-only) | Stage 3 | 3 | Implemented on branch `feature/stage-3-tablet-interfaces` (not merged); CI and in-game unverified: lists players the client can actually see, "(you)" marker, empty and not-connected states, live updates; no selection or actions |
+| TAB-17 | Player search | Stage 3 | 3 | Implemented on branch `feature/stage-3-tablet-interfaces` (not merged); CI and in-game unverified: case-insensitive, updates per keystroke, empty-results message; read-only |
+| TAB-18 | Status UI | Stage 3 | 3 | Implemented on branch `feature/stage-3-tablet-interfaces` (not merged); CI and in-game unverified: measured rows (interface, connection, visible players, animations, logging) are separated from NOT IMPLEMENTED rows (consent, effects, world), which can never show online |
+| TAB-19 | Settings (animations, scanline, click sound, activity recording, sidebar layout, reset) | Stage 3 | 3 | Implemented on branch `feature/stage-3-tablet-interfaces` (not merged); CI and in-game unverified: every control has a real effect; persisted in `config/dashtablet-client.toml` (persistence not verified) |
+| TAB-20 | Activity log | Stage 3 | 3 | Implemented on branch `feature/stage-3-tablet-interfaces` (not merged); CI and in-game unverified: in-memory, session-only, timestamps, clear button; records tablet open/close, page views, setting changes, connection/player-count changes (counts only, no names or search text) |
 
 ## A. Infection and Access
 

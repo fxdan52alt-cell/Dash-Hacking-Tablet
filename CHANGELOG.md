@@ -1,5 +1,29 @@
 # CHANGELOG.md
 
+## 2026-12-11 — Stage 3: category pages, player list/search, status, settings, activity log (branch `feature/stage-3-tablet-interfaces`; PR pending, not merged)
+Base: `fix/stage-2-review-findings` (`be00b48`, PR #1). `main` is still `c16cc48`; Stage 3 depends on PR #1 being merged first.
+
+### Added
+- Category pages: category icon strip with selected highlight; all six categories reachable from sidebar, dashboard cards and the strip.
+- Players page: live read-only list from the client's player list, "(you)" marker, not-connected / no-players / no-match messages. Search box filters it (case-insensitive, per keystroke).
+- Status UI: `StatusModel` separates measured rows from planned rows; planned rows (consent, effects, world) are always NOT IMPLEMENTED/offline.
+- Settings: animations, scanline, click sound, activity recording, sidebar layout (AUTO/COMPACT/FULL), reset. Stored in `config/dashtablet-client.toml` through a CLIENT `ModConfigSpec` (`config.ClientConfig`, registered in `DashTabletMod`).
+- Activity log: in-memory ring buffer (200), session-only, timestamps, clear; events = tablet opened/closed, page viewed, setting changed, connection and player-count changes. Counts only; no player names, no search text, nothing saved or sent.
+- New pure classes (no Minecraft imports): `SidebarMode`, `SettingId`, `UiSettings`, `PlayerFilter`, `ActivityLog`, `PlayerListTracker`, `StatusModel`; `TabletLayout.compute(w, h, SidebarMode)`.
+- Tests: 33 new (`PlayerFilterTest`, `ActivityLogTest`, `PlayerListTrackerTest`, `StatusModelTest`, `UiSettingsTest`, `LangKeyUsageTest`, layout-mode tests). Total 74.
+
+### Changed
+- `TabletScreen` dispatches Players/Settings/Logs to dedicated renderers; boot lines now show only measured facts; footer reads the shared connection state.
+- Language file: new keys; unused Stage 2 status keys removed.
+
+### Not changed
+Stage 2 item, recipe, textures, feature catalog (34 features, all Planned), client/server separation rules. No networking, consent, effects or world tools were added (Stage 4+).
+
+### Verification actually performed
+- 74 JUnit tests compiled and run with a hand-written JUnit stand-in covering only the Minecraft-free classes: 74 passed. Not a Gradle result.
+- Minecraft-dependent sources syntax-checked only.
+- NOT performed: `gradle clean build`, `gradle test`, CI, `runClient`, `runServer`. (No Gradle/Maven access in the authoring sandbox, no repository write access.) No in-game claim is made.
+
 ## 2026-12-11 — Stage 2 review remediation (branch `fix/stage-2-review-findings`; PR into `main` pending)
 Fixes from the independent review of `c16cc48`:
 - `TabletPage` no longer hard-codes sprite ids; it uses the `TexturePaths.SPRITE_TABLET_ICON_*` constants.

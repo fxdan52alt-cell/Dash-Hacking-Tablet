@@ -1,11 +1,13 @@
 package com.example.dashtablet;
 
+import com.example.dashtablet.config.ClientConfig;
 import com.example.dashtablet.registry.ModCreativeTabs;
 import com.example.dashtablet.registry.ModItems;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
 
 /**
@@ -20,6 +22,8 @@ public class DashTabletMod {
     public DashTabletMod(IEventBus modEventBus, ModContainer modContainer) {
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
-        LOGGER.info("Dash Hacking Tablet bootstrapped (Stage 2: tablet item + GUI shell)");
+        // CLIENT config: never loaded on a dedicated server.
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        LOGGER.info("Dash Hacking Tablet bootstrapped (Stage 3: tablet interfaces)");
     }
 }

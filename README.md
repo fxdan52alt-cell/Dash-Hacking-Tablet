@@ -23,11 +23,20 @@ until the runtime checklist in IMPLEMENTATION_PLAN.md has evidence.
 History note: Stage 2 was uploaded directly to `main`. The branch `feature/stage-2-tablet-gui` and a Stage 2 PR never existed on GitHub;
 PR #1 (`docs/verified-stage1-stage2-handoff`) is an unmerged docs branch. See CHANGELOG.md and KNOWN_ISSUES.md KI-023/KI-024.
 
+Stage 3 (category pages, player list and search, status UI, settings, activity log) is written on branch
+`feature/stage-3-tablet-interfaces`: **no CI, build or in-game result yet**, and it builds on PR #1 (`fix/stage-2-review-findings`), which is not merged.
+The owner reports the Stage 2 jar launches in Minecraft NeoForge 1.21.1 (user report).
+
 ## What the tablet does today
 Right-click the tablet (client side only) to open a custom screen: header with search, a 10-page sidebar, a dashboard with a
 "NO TARGET SELECTED" panel and six category cards, category pages listing every planned feature with `PLANNED - STAGE n`, a read-only online-player
 list, Settings/Logs text pages and a status footer. Keys: Up/Down browse, 1-9 and 0 jump, `/` or Ctrl+F search, PgUp/PgDn/Home/End and mouse
 wheel scroll, Esc closes. Nothing on screen performs a game action.
+
+Stage 3 additions (unverified in game): a category strip on each category page; a read-only Players page whose list the search box filters live;
+a status panel that marks measured values separately from NOT IMPLEMENTED features; a Settings page (animations, scanline, click sound, activity
+recording, sidebar layout, reset; saved to `config/dashtablet-client.toml`; use Tab/Shift+Tab and Enter/Space or click); and an Activity Logs page
+(session-only, in memory, counts only, no player names or search text; Delete or the CLEAR LOG button clears it).
 
 ## Build
 Requirements: JDK 21 and access to `maven.neoforged.net`. CI uses Gradle 8.10.2 (no wrapper is committed).
