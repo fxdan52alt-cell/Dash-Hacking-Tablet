@@ -3,7 +3,6 @@ package com.example.dashtablet.consent;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -98,7 +97,12 @@ public final class ConsentLedger {
         return ReplyStatus.ACCEPTED;
     }
 
-    /** Either participant can revoke the matching purpose-scoped session. */
+    /**
+     * Either participant can revoke a matching session or cancel a pending request
+     * between the same pair for the specified purpose.
+     *
+     * @return true when any active session or pending request was removed
+     */
     public synchronized boolean revoke(UUID actor, UUID otherPlayer, Purpose purpose) {
         if (actor == null || otherPlayer == null || purpose == null || actor.equals(otherPlayer)) {
             return false;
@@ -107,18 +111,19 @@ public final class ConsentLedger {
         ConsentKey reverse = new ConsentKey(otherPlayer, actor, purpose);
         boolean removed = active.remove(forward) != null;
         removed |= active.remove(reverse) != null;
+        int pendingBefore = pending.size();
         pending.values().removeIf(r ->
                 r.purpose() == purpose
                         && ((r.requester().equals(actor) && r.target().equals(otherPlayer))
                         || (r.requester().equals(otherPlayer) && r.target().equals(actor))));
-        return removed;
+        return removed || pending.size() < pendingBefore;
     }
 
     public synchronized boolean hasConsent(
             UUID requester, UUID target, Purpose purpose, long nowTick) {
         expire(nowTick);
         Session session = active.get(new ConsentKey(requester, target, purpose));
-        return session != null && nowTick < session.expiresAtTick();
+        return session != null && nowTick >= 0 && nowTick < session.expiresAtTick();
     }
 
     /** Remove all pending requests and sessions involving a disconnecting player. */

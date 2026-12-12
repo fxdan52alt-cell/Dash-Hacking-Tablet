@@ -22,6 +22,7 @@ class ConsentLedgerTest {
         assertEquals(ConsentLedger.ReplyStatus.NOT_TARGET,
                 ledger.reply(requester, request.id(), true, 11, 200));
         assertFalse(ledger.hasConsent(requester, target, ConsentLedger.Purpose.VISUAL_EFFECTS, 12));
+        assertEquals(1, ledger.pendingCount(), "an unrelated player must not consume the request");
     }
 
     @Test
@@ -62,6 +63,14 @@ class ConsentLedgerTest {
     }
 
     @Test
+    void eitherParticipantCanCancelPendingRequest() {
+        createRequest(ConsentLedger.Purpose.STATUS_SHARING);
+        assertTrue(ledger.revoke(target, requester, ConsentLedger.Purpose.STATUS_SHARING));
+        assertEquals(0, ledger.pendingCount());
+        assertFalse(ledger.revoke(target, requester, ConsentLedger.Purpose.STATUS_SHARING));
+    }
+
+    @Test
     void disconnectClearsBothDirectionsAndPendingRequests() {
         var request = createRequest(ConsentLedger.Purpose.INVENTORY_PREVIEW);
         assertEquals(ConsentLedger.ReplyStatus.ACCEPTED,
@@ -77,5 +86,13 @@ class ConsentLedgerTest {
         var request = createRequest(ConsentLedger.Purpose.VISUAL_EFFECTS);
         assertEquals(ConsentLedger.ReplyStatus.EXPIRED,
                 ledger.reply(target, request.id(), true, 111, 20));
+    }
+
+    @Test
+    void invalidClockCannotReportConsent() {
+        var request = createRequest(ConsentLedger.Purpose.VISUAL_EFFECTS);
+        assertEquals(ConsentLedger.ReplyStatus.ACCEPTED,
+                ledger.reply(target, request.id(), true, 11, 20));
+        assertFalse(ledger.hasConsent(requester, target, ConsentLedger.Purpose.VISUAL_EFFECTS, -1));
     }
 }
