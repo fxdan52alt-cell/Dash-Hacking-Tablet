@@ -38,12 +38,14 @@ Both latest main workflows on the inspected HEAD succeeded on 2026-12-10:
 
 Do not call the mod playable based on this result. No client/server launch, GUI check, multiplayer test, or gameplay test has been verified.
 
-## Stage 2 delivery status (added 2026-12-11)
+## Stage 2 delivery status (updated 2026-12-11)
 
-Branch `feature/stage-2-tablet-gui` (based on `docs/verified-stage1-stage2-handoff`) contains the Stage 2 implementation: item, tab, recipe,
-`TabletScreen`, `asset.TexturePaths` + client-only `asset.ModTextures`, 34-feature catalog, 39 tests. **It has not been compiled by Gradle,
-has no CI result, and has never been launched.** See CHANGELOG.md (2026-12-11) and KNOWN_ISSUES.md KI-014/015/017-022 for exact limits.
-Reviewer focus: API correctness (KI-017), `ClientSeparationTest` assumptions, recipe approval (KI-018), repository identity (KI-020).
+Stage 2 is on `main` @ `c16cc48` (committed directly; no Stage 2 branch or PR exists). CI run 48672986103 and Build run 48672986031 (both success) succeeded, 39 JUnit tests passed in both,
+artifact `dashtablet-0.1.0.jar` (57,842 bytes). Those results come from the independent review; Claude could not read Actions itself.
+Review fixes (icon constants, explicit `PLANNED - STAGE n` rows, README rewrite, doc corrections) are on `fix/stage-2-review-findings`.
+**Never launched:** no `runClient` or `runServer` evidence exists. Do not call the mod playable. Next action: merge the remediation PR after CI,
+then perform and record the runtime checklist in IMPLEMENTATION_PLAN.md before starting Stage 3.
+Open items: KI-014 to KI-025 in KNOWN_ISSUES.md (recipe approval, PR #1 conflict, runtime validation).
 
 ## Team responsibilities
 

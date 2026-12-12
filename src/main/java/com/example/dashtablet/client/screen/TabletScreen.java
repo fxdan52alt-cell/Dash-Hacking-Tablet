@@ -461,7 +461,8 @@ public class TabletScreen extends Screen {
         for (FeatureInfo f : features) {
             Rect row = new Rect(x, y - 2, w, 13);
             ModTextures.statusDot(g, x + 2, y - 1, StatusKind.OFFLINE, 0f);
-            String badge = I18n.get("category.badge.stage", f.plannedStage());
+            // Explicit status + stage on every row: nothing listed here is active yet.
+            String badge = I18n.get("category.badge.planned", f.plannedStage());
             int bw = font.width(badge);
             text(g, badge, x + w - bw - 2, y, TabletTheme.WARN);
             text(g, fit(I18n.get(f.nameKey()), w - bw - 22), x + 14, y, TabletTheme.TEXT);

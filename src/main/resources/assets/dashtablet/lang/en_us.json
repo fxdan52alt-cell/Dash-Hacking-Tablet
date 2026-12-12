@@ -18,7 +18,6 @@
   "dash.categories": "FEATURE CATEGORIES",
   "dash.category.count": "%s planned",
   "category.features": "FEATURES (%s)",
-  "category.badge.stage": "STAGE %s",
   "category.safety.consent": "Targeted effects need the target's scoped, revocable consent and are validated by the server (stage 4). Nothing here is active yet.",
   "category.safety.world": "Requires operator permission, confirmation and a verified backup (stage 7). Nothing here is active yet.",
   "players.online": "ONLINE PLAYERS (%s)",
@@ -88,5 +87,6 @@
   "feature.dashtablet.wsc_03": "Corruption",
   "feature.dashtablet.wsc_04": "World Backup",
   "feature.dashtablet.wsc_05": "Delete World",
-  "feature.dashtablet.wsc_06": "Restore and Recovery"
+  "feature.dashtablet.wsc_06": "Restore and Recovery",
+  "category.badge.planned": "PLANNED - STAGE %s"
 }
