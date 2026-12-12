@@ -18,6 +18,11 @@ public record TabletLayout(Rect panel, Rect header, Rect footer, Rect sidebar, R
 
     /** @param sw scaled GUI width @param sh scaled GUI height */
     public static TabletLayout compute(int sw, int sh) {
+        return compute(sw, sh, SidebarMode.AUTO);
+    }
+
+    /** @param mode AUTO uses a compact sidebar below {@link #COMPACT_BELOW} wide; COMPACT/FULL force it */
+    public static TabletLayout compute(int sw, int sh, SidebarMode mode) {
         sw = Math.max(sw, 0);
         sh = Math.max(sh, 0);
         int margin = (sw < 260 || sh < 160) ? 2 : 8;
@@ -31,7 +36,11 @@ public record TabletLayout(Rect panel, Rect header, Rect footer, Rect sidebar, R
         int midY = py + headerH;
         int midH = ph - headerH - footerH;
 
-        boolean compact = pw < COMPACT_BELOW;
+        boolean compact = switch (mode) {
+            case AUTO -> pw < COMPACT_BELOW;
+            case COMPACT -> true;
+            case FULL -> false;
+        };
         int sbW = Math.min(compact ? SIDEBAR_COMPACT_W : SIDEBAR_W, pw);
 
         Rect panel = new Rect(px, py, pw, ph);
