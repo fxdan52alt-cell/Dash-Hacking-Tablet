@@ -1,6 +1,14 @@
 package com.example.dashtablet.client.screen;
 
 import com.example.dashtablet.asset.ModTextures;
+import com.example.dashtablet.client.TabletClient;
+import com.example.dashtablet.client.ui.ActivityLog;
+import com.example.dashtablet.client.ui.PlayerFilter;
+import com.example.dashtablet.client.ui.PlayerListTracker;
+import com.example.dashtablet.client.ui.SettingId;
+import com.example.dashtablet.client.ui.StatusModel;
+import com.example.dashtablet.client.ui.UiSettings;
+import com.example.dashtablet.config.ClientConfig;
 import com.example.dashtablet.client.ui.NavigationState;
 import com.example.dashtablet.client.ui.Rect;
 import com.example.dashtablet.client.ui.StatusKind;
@@ -9,8 +17,11 @@ import com.example.dashtablet.client.ui.TabletTheme;
 import com.example.dashtablet.feature.FeatureCatalog;
 import com.example.dashtablet.feature.FeatureInfo;
 import com.example.dashtablet.feature.TabletPage;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -48,6 +59,15 @@ public class TabletScreen extends Screen {
     private int contentEnd;
     private boolean swallowSlash;
 
+    // Stage 3 state. Everything here is local to this client; nothing is sent to a server.
+    private UiSettings settings = UiSettings.DEFAULT;
+    private boolean settingsPersisted = true;
+    private int settingsFocus;
+    private final ActivityLog log = TabletClient.LOG;
+    private final PlayerListTracker tracker = new PlayerListTracker();
+    private PlayerListTracker.Link link = PlayerListTracker.Link.OFFLINE;
+    private List<String> onlineNames = List.of();
+
     public TabletScreen() {
         super(Component.translatable("screen.dashtablet.title"));
     }
@@ -56,7 +76,8 @@ public class TabletScreen extends Screen {
 
     @Override
     protected void init() {
-        layout = TabletLayout.compute(width, height);
+        settings = ClientConfig.load();
+        layout = TabletLayout.compute(width, height, settings.sidebar());
         nav.setVisibleRows(layout.navVisibleRows());
         nav.select(page.ordinal());
 
@@ -65,7 +86,7 @@ public class TabletScreen extends Screen {
             Component.translatable("screen.dashtablet.search"));
         searchBox.setBordered(false);
         searchBox.setMaxLength(32);
-        searchBox.setHint(Component.translatable("screen.dashtablet.search.hint"));
+        refreshSearchHint();
         searchBox.setValue(searchText);
         searchBox.setResponder(v -> {
             searchText = v;
@@ -77,6 +98,58 @@ public class TabletScreen extends Screen {
     @Override
     public void tick() {
         ticks++;
+    }
+
+    @Override
+    public void removed() {
+        logEvent("log.dashtablet.tablet_closed");
+        super.removed();
+    }
+
+    private void logEvent(String key, String... args) {
+        if (settings.recordActivity()) log.record(key, args);
+    }
+
+    private void refreshSearchHint() {
+        searchBox.setHint(Component.translatable(page == TabletPage.PLAYERS
+            ? "screen.dashtablet.search.players" : "screen.dashtablet.search.hint"));
+    }
+
+    private boolean blink() {
+        return !settings.animations() || (ticks / 10) % 2 == 0;
+    }
+
+    private void playClick() {
+        if (settings.clickSound()) {
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        }
+    }
+
+    /** Reads the real connection and player list once per frame and logs genuine changes (counts only, no names). */
+    private void observeConnection() {
+        Minecraft mc = Minecraft.getInstance();
+        ClientPacketListener conn = mc.getConnection();
+        Set<String> names = new HashSet<>();
+        if (conn != null) conn.getOnlinePlayers().forEach(info -> names.add(info.getProfile().getName()));
+        link = conn == null ? PlayerListTracker.Link.OFFLINE
+            : mc.getSingleplayerServer() != null ? PlayerListTracker.Link.SINGLEPLAYER : PlayerListTracker.Link.MULTIPLAYER;
+        onlineNames = new ArrayList<>(names);
+        tracker.observe(link, names).ifPresent(ch -> {
+            if (ch.linkChanged()) {
+                logEvent("log.dashtablet.connection", I18n.get(linkKey(ch.link())), String.valueOf(ch.count()));
+            } else {
+                logEvent("log.dashtablet.players_changed", String.valueOf(ch.count()), String.valueOf(ch.joined()),
+                    String.valueOf(ch.left()));
+            }
+        });
+    }
+
+    private static String linkKey(PlayerListTracker.Link l) {
+        return switch (l) {
+            case OFFLINE -> "status.net.offline";
+            case SINGLEPLAYER -> "status.net.singleplayer";
+            case MULTIPLAYER -> "status.net.multiplayer";
+        };
     }
 
     @Override
@@ -104,6 +177,21 @@ public class TabletScreen extends Screen {
                 return true;
             }
             searchBox.keyPressed(key, scan, mods);
+            return true;
+        }
+        if (page == TabletPage.SETTINGS) {
+            int rows = SettingId.values().length + 1;
+            if (key == GLFW.GLFW_KEY_TAB) {
+                settingsFocus = Math.floorMod(settingsFocus + ((mods & GLFW.GLFW_MOD_SHIFT) != 0 ? -1 : 1), rows);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_SPACE) {
+                activateSettingRow(settingsFocus);
+                return true;
+            }
+        }
+        if (page == TabletPage.LOGS && key == GLFW.GLFW_KEY_DELETE) {
+            clearLog();
             return true;
         }
         switch (key) {
@@ -150,8 +238,7 @@ public class TabletScreen extends Screen {
             for (int i = hits.size() - 1; i >= 0; i--) {
                 Hit h = hits.get(i);
                 if (h.rect().contains(mx, my) && (!h.inContent() || layout.content().contains(mx, my))) {
-                    Minecraft.getInstance().getSoundManager()
-                        .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    playClick();
                     h.action().run();
                     return true;
                 }
@@ -189,10 +276,51 @@ public class TabletScreen extends Screen {
     }
 
     private void applyNavSelection() {
+        TabletPage previous = page;
         page = TabletPage.values()[nav.selected()];
         scroll = 0;
         searchText = "";
-        if (searchBox != null) searchBox.setValue("");
+        if (searchBox != null) {
+            searchBox.setValue("");
+            refreshSearchHint();
+        }
+        if (previous != page) logEvent("log.dashtablet.page_viewed", I18n.get(page.nameKey()));
+    }
+
+    private void activateSettingRow(int row) {
+        SettingId[] ids = SettingId.values();
+        if (row < ids.length) toggleSetting(ids[row]);
+        else resetSettings();
+    }
+
+    private void toggleSetting(SettingId id) {
+        UiSettings before = settings;
+        settings = settings.toggled(id);
+        settingsPersisted = ClientConfig.save(settings);
+        relayout();
+        // Record when logging was on before or is on after, so turning logging on/off is itself visible.
+        if (before.recordActivity() || settings.recordActivity()) {
+            log.record("log.dashtablet.setting_changed", I18n.get(id.nameKey()), I18n.get(settings.valueKey(id)));
+        }
+    }
+
+    private void resetSettings() {
+        boolean wasRecording = settings.recordActivity();
+        settings = UiSettings.DEFAULT;
+        settingsPersisted = ClientConfig.save(settings);
+        relayout();
+        if (wasRecording || settings.recordActivity()) log.record("log.dashtablet.settings_reset");
+    }
+
+    private void relayout() {
+        layout = TabletLayout.compute(width, height, settings.sidebar());
+        nav.setVisibleRows(layout.navVisibleRows());
+    }
+
+    private void clearLog() {
+        log.clear();
+        scroll = 0;
+        logEvent("log.dashtablet.log_cleared");
     }
 
     private void openPage(TabletPage target) {
@@ -215,8 +343,9 @@ public class TabletScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partialTick) {
-        anim = ticks + partialTick;
+        anim = settings.animations() ? ticks + partialTick : 10_000f;
         hits.clear();
+        observeConnection();
         renderBackground(g, mx, my, partialTick);
 
         Rect p = layout.panel();
@@ -230,7 +359,7 @@ public class TabletScreen extends Screen {
     }
 
     private float pulse() {
-        return 0.5f + 0.5f * Mth.sin(anim * 0.15f);
+        return settings.animations() ? 0.5f + 0.5f * Mth.sin(anim * 0.15f) : 0.75f;
     }
 
     private void text(GuiGraphics g, String s, int x, int y, int color) {
@@ -262,7 +391,7 @@ public class TabletScreen extends Screen {
         String title = I18n.get("screen.dashtablet.title");
         int ty = h.y() + (h.h() - font.lineHeight) / 2;
         g.drawString(font, title, h.x() + 8, ty, TabletTheme.NEON_PURPLE, true);
-        if ((ticks / 10) % 2 == 0) {
+        if (blink()) {
             text(g, "_", h.x() + 8 + font.width(title) + 2, ty, TabletTheme.NEON_GREEN);
         }
         Rect s = layout.search();
@@ -307,13 +436,9 @@ public class TabletScreen extends Screen {
         int dy = f.y() + (f.h() - 8) / 2;
         int x = f.x() + 6;
 
-        Minecraft mc = Minecraft.getInstance();
-        ClientPacketListener conn = mc.getConnection();
-        boolean connected = conn != null;
-        String mode = !connected ? I18n.get("status.dashtablet.net.offline")
-            : mc.getSingleplayerServer() != null ? I18n.get("status.dashtablet.net.singleplayer")
-            : I18n.get("status.dashtablet.net.multiplayer");
-        int count = connected ? conn.getOnlinePlayers().size() : 0;
+        boolean connected = link != PlayerListTracker.Link.OFFLINE;
+        String mode = I18n.get(linkKey(link));
+        int count = onlineNames.size();
 
         String[] labels = {
             I18n.get("status.dashtablet.net") + " " + mode,
@@ -346,17 +471,20 @@ public class TabletScreen extends Screen {
         int w = c.w() - 12 - 4;
         int y = c.y() + 6 - scroll;
         int end;
-        if (!searchText.isBlank()) end = drawSearchResults(g, mx, my, x, y, w);
+        if (page == TabletPage.PLAYERS) end = drawPlayers(g, x, y, w);
+        else if (!searchText.isBlank()) end = drawSearchResults(g, mx, my, x, y, w);
         else if (page == TabletPage.DASHBOARD) end = drawDashboard(g, mx, my, x, y, w);
-        else if (page.isCategory()) end = drawCategory(g, x, y, w);
-        else if (page == TabletPage.PLAYERS) end = drawPlayers(g, x, y, w);
-        else end = drawInfo(g, x, y, w);
+        else if (page.isCategory()) end = drawCategory(g, mx, my, x, y, w);
+        else if (page == TabletPage.SETTINGS) end = drawSettings(g, mx, my, x, y, w);
+        else end = drawLogs(g, mx, my, x, y, w);
         contentEnd = end;
 
         // animated scanline sweep
-        int bandY = c.y() + (int) ((anim * 1.2f) % Math.max(1, c.h()));
-        if (!ModTextures.scanlineTexture(g, c.x(), bandY, c.w())) {
-            g.fill(c.x(), bandY, c.right(), bandY + 2, TabletTheme.withAlpha(TabletTheme.NEON_PURPLE, 0x30));
+        if (settings.animations() && settings.scanline()) {
+            int bandY = c.y() + (int) ((anim * 1.2f) % Math.max(1, c.h()));
+            if (!ModTextures.scanlineTexture(g, c.x(), bandY, c.w())) {
+                g.fill(c.x(), bandY, c.right(), bandY + 2, TabletTheme.withAlpha(TabletTheme.NEON_PURPLE, 0x30));
+            }
         }
         g.disableScissor();
 
@@ -387,28 +515,22 @@ public class TabletScreen extends Screen {
 
     private int drawDashboard(GuiGraphics g, int mx, int my, int x, int y, int w) {
         String name = Minecraft.getInstance().getUser().getName();
-        Minecraft mc = Minecraft.getInstance();
-        String link = mc.getConnection() == null ? I18n.get("status.dashtablet.net.offline")
-            : mc.getSingleplayerServer() != null ? I18n.get("status.dashtablet.net.singleplayer")
-            : I18n.get("status.dashtablet.net.multiplayer");
+        String linkText = I18n.get(linkKey(this.link));
 
-        text(g, "> " + I18n.get("dash.cmd") + ((ticks / 10) % 2 == 0 ? "_" : " "), x, y, TabletTheme.NEON_GREEN);
+        text(g, "> " + I18n.get("dash.cmd") + (blink() ? "_" : " "), x, y, TabletTheme.NEON_GREEN);
         y += 12;
 
         String[] lines = {
             I18n.get("dash.line.shell"),
             I18n.get("dash.line.operator", name),
-            I18n.get("dash.line.link", link),
-            I18n.get("dash.line.consent", 4),
-            I18n.get("dash.line.effects", 5),
-            I18n.get("dash.line.world", 7)
+            I18n.get("dash.line.link", linkText)
         };
         int budget = (int) (anim * 2.5f);
         for (int i = 0; i < lines.length; i++) {
             String full = fit(lines[i], w);
             int n = Math.max(0, Math.min(full.length(), budget));
             budget -= full.length();
-            int color = i < 3 ? TabletTheme.NEON_GREEN : TabletTheme.WARN;
+            int color = TabletTheme.NEON_GREEN;
             if (n > 0) text(g, full.substring(0, n), x, y, color);
             y += 10;
         }
@@ -421,6 +543,17 @@ public class TabletScreen extends Screen {
         text(g, fit(I18n.get("dash.target.none"), w - 12), x + 6, y + 16, TabletTheme.TEXT);
         text(g, fit(I18n.get("dash.target.note"), w - 12), x + 6, y + 26, TabletTheme.TEXT_DIM);
         y += ph + 8;
+
+        y = heading(g, I18n.get("status.heading"), x, y, w);
+        for (StatusModel.Entry e : StatusModel.build(this.link, onlineNames.size(), settings)) {
+            ModTextures.statusDot(g, x + 2, y - 1, e.kind(), pulse());
+            String value = I18n.get(e.valueKey(), e.args().toArray());
+            int vw = font.width(value);
+            text(g, value, x + w - vw - 2, y, e.real() ? TabletTheme.NEON_GREEN : TabletTheme.WARN);
+            text(g, fit(I18n.get(e.labelKey()), w - vw - 24), x + 14, y, TabletTheme.TEXT);
+            y += 11;
+        }
+        y = wrapped(g, I18n.get("status.legend"), x, y + 2, w, TabletTheme.TEXT_DIM) + 6;
 
         y = heading(g, I18n.get("dash.categories"), x, y, w);
         int cols = w >= 230 ? 3 : 2;
@@ -447,7 +580,27 @@ public class TabletScreen extends Screen {
         return y + rowsUsed * (ch + gap) + 4 + scroll;
     }
 
-    private int drawCategory(GuiGraphics g, int x, int y, int w) {
+    /** Row of the six category icons; the selected one is highlighted. Clicking one opens that category page. */
+    private int drawCategoryStrip(GuiGraphics g, int mx, int my, int x, int y, int w) {
+        List<TabletPage> cats = new ArrayList<>();
+        for (TabletPage pg : TabletPage.values()) if (pg.isCategory()) cats.add(pg);
+        int cell = Math.max(14, Math.min(24, w / cats.size()));
+        for (int i = 0; i < cats.size(); i++) {
+            TabletPage pg = cats.get(i);
+            Rect r = new Rect(x + i * cell, y, cell - 2, 14);
+            boolean sel = pg == page;
+            boolean hov = r.contains(mx, my) && layout.content().contains(mx, my);
+            ModTextures.tab(g, r.x(), r.y(), r.w(), r.h(), sel, hov);
+            ModTextures.icon(g, font, pg, r.x() + (r.w() - 10) / 2, r.y() + 2, 10,
+                sel ? TabletTheme.TEXT : hov ? TabletTheme.NEON_CYAN : TabletTheme.TEXT_DIM);
+            if (sel) g.fill(r.x(), r.bottom() - 2, r.right(), r.bottom(), TabletTheme.NEON_MAGENTA);
+            hits.add(new Hit(r, () -> openPage(pg), true));
+        }
+        return y + 20;
+    }
+
+    private int drawCategory(GuiGraphics g, int mx, int my, int x, int y, int w) {
+        y = drawCategoryStrip(g, mx, my, x, y, w);
         ModTextures.icon(g, font, page, x, y - 1, 10, TabletTheme.NEON_PURPLE);
         y = heading(g, "   " + I18n.get(page.nameKey()), x, y, w);
         y = wrapped(g, I18n.get(page.descKey()), x, y, w, TabletTheme.TEXT_DIM);
@@ -471,35 +624,100 @@ public class TabletScreen extends Screen {
         return y + 4 + scroll;
     }
 
+    /** Read-only list of the players this client can actually see. The search box filters it as you type. */
     private int drawPlayers(GuiGraphics g, int x, int y, int w) {
         y = heading(g, I18n.get(page.nameKey()), x, y, w);
         y = wrapped(g, I18n.get(page.descKey()), x, y, w, TabletTheme.TEXT_DIM);
         y += 4;
-        ClientPacketListener conn = Minecraft.getInstance().getConnection();
-        if (conn == null) {
+        if (link == PlayerListTracker.Link.OFFLINE) {
             y = wrapped(g, I18n.get("players.none"), x, y, w, TabletTheme.WARN);
+            return y + 4 + scroll;
+        }
+        String me = Minecraft.getInstance().getUser().getName();
+        List<String> shown = PlayerFilter.filter(onlineNames, searchText);
+        boolean filtering = !searchText.isBlank();
+        text(g, filtering ? I18n.get("players.matching", shown.size(), onlineNames.size())
+            : I18n.get("players.online", onlineNames.size()), x, y, TabletTheme.NEON_CYAN);
+        y += 12;
+        if (onlineNames.isEmpty()) {
+            y = wrapped(g, I18n.get("players.empty"), x, y, w, TabletTheme.TEXT_DIM);
+        } else if (shown.isEmpty()) {
+            y = wrapped(g, I18n.get("players.no_matches", searchText.trim()), x, y, w, TabletTheme.WARN);
         } else {
-            List<String> names = new ArrayList<>();
-            conn.getOnlinePlayers().forEach(info -> names.add(info.getProfile().getName()));
-            names.sort(String.CASE_INSENSITIVE_ORDER);
-            text(g, I18n.get("players.online", names.size()), x, y, TabletTheme.NEON_CYAN);
-            y += 12;
-            for (String n : names) {
+            for (String n : shown) {
                 ModTextures.statusDot(g, x + 2, y - 1, StatusKind.ONLINE, 0f);
-                text(g, fit(n, w - 16), x + 14, y, TabletTheme.TEXT);
+                String tag = n.equals(me) ? " " + I18n.get("players.you") : "";
+                int tw = font.width(tag);
+                text(g, fit(n, w - tw - 16), x + 14, y, TabletTheme.TEXT);
+                if (!tag.isEmpty()) text(g, tag, x + 14 + font.width(fit(n, w - tw - 16)), y, TabletTheme.NEON_MAGENTA);
                 y += 11;
             }
-            y = wrapped(g, I18n.get("players.note"), x, y + 4, w, TabletTheme.TEXT_DIM);
         }
+        y = wrapped(g, I18n.get("players.note"), x, y + 4, w, TabletTheme.TEXT_DIM);
         return y + 4 + scroll;
     }
 
-    private int drawInfo(GuiGraphics g, int x, int y, int w) {
+    private int drawSettings(GuiGraphics g, int mx, int my, int x, int y, int w) {
         y = heading(g, I18n.get(page.nameKey()), x, y, w);
         y = wrapped(g, I18n.get(page.descKey()), x, y, w, TabletTheme.TEXT_DIM);
         y += 4;
-        String note = page == TabletPage.LOGS ? I18n.get("logs.empty") : I18n.get("settings.note");
-        y = wrapped(g, note, x, y, w, TabletTheme.WARN);
+        SettingId[] ids = SettingId.values();
+        for (int i = 0; i <= ids.length; i++) {
+            final int row = i;
+            boolean reset = i == ids.length;
+            Rect r = new Rect(x, y - 2, w, reset ? 14 : 24);
+            boolean hov = r.contains(mx, my) && layout.content().contains(mx, my);
+            boolean focus = i == settingsFocus;
+            if (hov) g.fill(r.x(), r.y(), r.right(), r.bottom(), TabletTheme.ROW_HOVER);
+            if (focus) ModTextures.outline(g, r.x(), r.y(), r.w(), r.h(), TabletTheme.NEON_CYAN);
+            if (reset) {
+                text(g, fit(I18n.get("setting.dashtablet.reset"), w - 8), x + 4, y + 1, TabletTheme.NEON_MAGENTA);
+            } else {
+                SettingId id = ids[i];
+                String value = "[" + I18n.get(settings.valueKey(id)) + "]";
+                int vw = font.width(value);
+                boolean off = settings.valueKey(id).endsWith(".off");
+                text(g, value, x + w - vw - 4, y, off ? TabletTheme.TEXT_DIM : TabletTheme.NEON_GREEN);
+                text(g, fit(I18n.get(id.nameKey()), w - vw - 14), x + 4, y, TabletTheme.TEXT);
+                text(g, fit(I18n.get(id.descKey()), w - 8), x + 4, y + 10, TabletTheme.TEXT_DIM);
+            }
+            hits.add(new Hit(r, () -> {
+                settingsFocus = row;
+                activateSettingRow(row);
+            }, true));
+            y += r.h() + 2;
+        }
+        y = wrapped(g, I18n.get(settingsPersisted ? "settings.saved_note" : "settings.session_only"), x, y + 4, w,
+            settingsPersisted ? TabletTheme.TEXT_DIM : TabletTheme.WARN);
+        return y + 4 + scroll;
+    }
+
+    private int drawLogs(GuiGraphics g, int mx, int my, int x, int y, int w) {
+        y = heading(g, I18n.get(page.nameKey()), x, y, w);
+        y = wrapped(g, I18n.get(page.descKey()), x, y, w, TabletTheme.TEXT_DIM);
+        y += 4;
+        List<ActivityLog.Entry> entries = log.entries();
+        text(g, I18n.get("logs.entries", entries.size()), x, y, TabletTheme.NEON_CYAN);
+        String clear = "[" + I18n.get("logs.clear") + "]";
+        int cw = font.width(clear);
+        Rect clearRect = new Rect(x + w - cw - 4, y - 2, cw + 4, 12);
+        boolean hov = clearRect.contains(mx, my) && layout.content().contains(mx, my);
+        text(g, clear, clearRect.x() + 2, y, hov ? TabletTheme.NEON_CYAN : TabletTheme.NEON_MAGENTA);
+        hits.add(new Hit(clearRect, this::clearLog, true));
+        y += 14;
+        if (!settings.recordActivity()) y = wrapped(g, I18n.get("logs.recording_off"), x, y, w, TabletTheme.WARN) + 2;
+        if (entries.isEmpty()) {
+            y = wrapped(g, I18n.get("logs.empty"), x, y, w, TabletTheme.TEXT_DIM);
+        } else {
+            ZoneId zone = ZoneId.systemDefault();
+            for (ActivityLog.Entry e : entries) {
+                String time = ActivityLog.formatTime(e.epochMillis(), zone);
+                int tw = font.width(time) + 6;
+                text(g, time, x + 2, y, TabletTheme.TEXT_DIM);
+                text(g, fit(I18n.get(e.key(), e.args().toArray()), w - tw - 4), x + 2 + tw, y, TabletTheme.TEXT);
+                y += 11;
+            }
+        }
         return y + 4 + scroll;
     }
 

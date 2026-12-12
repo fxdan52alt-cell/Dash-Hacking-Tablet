@@ -19,7 +19,7 @@ Development follows the user's nine-stage order. A stage is marked complete only
 |---|---|---|---|
 | 1 | Project docs, NeoForge/Gradle scaffold, entry point, resources, workflows | Current main CI compile and Build workflow succeed; the mod JAR is uploaded. Client/server launch is tracked separately and must be verified before gameplay is called playable. | **CI/build milestone verified; game launch unverified** |
 | 2 | Registered tablet item, creative tab, recipe, right-click activation, custom tablet Screen, dashboard shell, texture references/fallbacks | Item appears in creative and is craftable; right-click opens the custom Screen; navigation/status/player-panel shell renders; disabled future features are clearly nonfunctional; runClient and build evidence recorded. | **CI/build/unit-test verified on main (c16cc48); runtime validation pending** |
-| 3 | Six feature-category interfaces, player list/search, status UI, settings, logs | Each category is navigable; search and controls behave accurately; no action is represented as working unless connected to an implemented feature. | Not started |
+| 3 | Six feature-category interfaces, player list/search, status UI, settings, logs | Each category is navigable; search and controls behave accurately; no action is represented as working unless connected to an implemented feature. | **Implemented on `feature/stage-3-tablet-interfaces`; CI and in-game verification pending** |
 | 4 | Multiplayer networking, server permissions, consent, player selection, logs, error handling, disconnect cleanup | Two-client test proves request -> accept -> action authorization -> revoke; unauthorized and malformed requests rejected server-side. | Not started |
 | 5 | Player effects | Every approved effect is server-validated, consent-gated, bounded, synchronized, reversible, expires, and cleans up after revoke/disconnect. | Not started |
 | 6 | Inventory/visual effects, fake events/chat, simulated PC pranks | Inventory changes require explicit consent/confirmation; visual pranks are reversible and local; fake chat never impersonates; fake lag does not affect real networking; no OS access. | Not started |
@@ -79,6 +79,33 @@ Runtime validation still required before Stage 2 can be called playable (no evid
 - [ ] Missing-texture fallback: delete or rename a PNG, confirm the interface still renders
 - [ ] `runServer` starts with the mod and a client can join; using the tablet on a server does not crash
 - [ ] Remediation PR reviewed and merged
+
+## Stage 3 status (branch `feature/stage-3-tablet-interfaces`, based on `fix/stage-2-review-findings` / PR #1; not merged)
+
+Implemented in source; **no Gradle, CI or in-game result exists for this branch yet.**
+- [x] Six category pages + category strip with selected highlight; sidebar navigation (written)
+- [x] Players page: real, read-only, live list of players the client can see; empty/not-connected states (written)
+- [x] Player search: case-insensitive, per-keystroke, empty-results message (written)
+- [x] Status UI: measured rows vs NOT IMPLEMENTED rows (written; planned rows are structurally unable to show online)
+- [x] Settings page: 5 functional local settings + reset, persisted via a CLIENT `ModConfigSpec` (written)
+- [x] Activity log page: real session events, timestamps, clear (written)
+- [x] 74 JUnit tests in total (33 new) passed under a hand-written JUnit stand-in on Minecraft-free classes. Gradle result pending.
+- [ ] `gradle clean build` green in CI on the Stage 3 PR (tests must execute)
+- [ ] `runClient` pass of the Stage 3 checklist below
+- [ ] `runServer` startup with the mod (ClientConfig registered as CLIENT config; no client classes on server)
+
+Stage 3 in-game checklist (nobody has run it):
+- [ ] All six categories open from the sidebar, the dashboard cards and the category strip; selected one is highlighted
+- [ ] Players page shows the real tab list in singleplayer and on a server; "(you)" marker; join/leave updates live
+- [ ] Typing in the search box on Players filters instantly; no-match message; Esc clears; global search still works on other pages
+- [ ] Dashboard status shows the correct SINGLEPLAYER or MULTIPLAYER state while in a world; planned rows (consent, effects, world) say NOT IMPLEMENTED
+- [ ] Each setting changes behavior immediately; values survive closing the tablet and restarting the game; `config/dashtablet-client.toml` appears
+- [ ] Activity log shows opened/page/setting/connection events with times; Clear works; recording off stops new entries
+- [ ] GUI scales 1-4 and Auto: text readable, no overlap, sidebar compact/full as configured
+- [ ] Stage 2 behavior preserved: creative tab item, recipe, right-click opens, Esc closes
+
+Stage 2 runtime note: the project owner reports that the Stage 2 jar launched in Minecraft with NeoForge 1.21.1 and shows the dashboard,
+sidebar, search, selected-target panel and planned-stage labels. That is a user report; the itemized Stage 2 checklist above is still not ticked.
 
 ## Evidence policy
 

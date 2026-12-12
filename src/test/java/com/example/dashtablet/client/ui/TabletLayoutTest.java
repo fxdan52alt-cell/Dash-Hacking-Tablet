@@ -71,4 +71,25 @@ class TabletLayoutTest {
             assertTrue(l.panel().w() >= 0 && l.panel().h() >= 0);
         }
     }
+
+    @Test
+    void sidebarModeOverridesTheAutomaticChoice() {
+        assertFalse(TabletLayout.compute(240, 135, SidebarMode.FULL).compact());
+        assertEquals(TabletLayout.SIDEBAR_W, TabletLayout.compute(854, 480, SidebarMode.FULL).sidebar().w());
+        assertTrue(TabletLayout.compute(854, 480, SidebarMode.COMPACT).compact());
+        assertEquals(TabletLayout.SIDEBAR_COMPACT_W, TabletLayout.compute(854, 480, SidebarMode.COMPACT).sidebar().w());
+        assertEquals(TabletLayout.compute(427, 240), TabletLayout.compute(427, 240, SidebarMode.AUTO));
+    }
+
+    @Test
+    void forcedModesStillKeepRegionsInsideThePanel() {
+        for (SidebarMode m : SidebarMode.values()) {
+            for (int[] s : SIZES) {
+                TabletLayout l = TabletLayout.compute(s[0], s[1], m);
+                for (Rect r : List.of(l.header(), l.footer(), l.sidebar(), l.content())) {
+                    assertTrue(l.panel().containsRect(r), m + " " + s[0] + "x" + s[1]);
+                }
+            }
+        }
+    }
 }
